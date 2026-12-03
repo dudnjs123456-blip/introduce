@@ -13,17 +13,7 @@ export const TRACKED_REPOS = [
   { repo: 'drone-delivery-sim', label: '드론 시뮬레이터' },
 ];
 
-// 비공개 저장소는 GitHub Actions가 제목·날짜만 뽑아 activity-data 브랜치에 올려 둔 파일을 읽는다.
-// (scripts/sync-private-activity.mjs, .github/workflows/private-activity.yml)
-const PRIVATE_SOURCES = [
-  {
-    repo: 'eywa-test',
-    label: '에이와',
-    url: `https://raw.githubusercontent.com/${OWNER}/introduce/activity-data/private-activity.json`,
-  },
-];
-
-const CACHE_KEY = 'yyw-github-activity-v14';
+const CACHE_KEY = 'yyw-github-activity-v15';
 const CACHE_MS = 10 * 60 * 1000;
 
 // 내용 없이 의미 없는 커밋 메시지는 기록에서 뺀다.
@@ -155,19 +145,8 @@ export function loadGithubActivity() {
       .then(items => items.map(item => toEntry(item, info)).filter(Boolean))
       .catch(() => [])
   );
-  // 비공개 저장소: 남이 열 수 없는 주소라 링크는 붙이지 않는다.
-  const privateLists = PRIVATE_SOURCES.map(info =>
-    fetch(info.url)
-      .then(res => (res.ok ? res.json() : { commits: [] }))
-      .then(data =>
-        (data.commits || [])
-          .map(c => toEntry({ sha: c.sha, commit: { message: c.message, author: { date: c.date } } }, info))
-          .filter(Boolean)
-      )
-      .catch(() => [])
-  );
 
-  pending = Promise.all([...publicLists, ...privateLists])
+  pending = Promise.all(publicLists)
     .then(lists => {
       const commits = lists.flat().sort((a, b) => new Date(b.date) - new Date(a.date));
       if (commits.length) {
