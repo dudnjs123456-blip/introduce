@@ -1,0 +1,80 @@
+{
+ "review_date": "2026-12-08",
+ "repo": "dudnjs123456-blip/introduce",
+ "title": "코드 리뷰 자동 게시를 GitHub Actions로 옮기고 IRON FIST 슬라이드 갱신",
+ "summary": "클라우드 예약 작업이 Supabase로 직접 나갈 수 없어, 리뷰 JSON을 claude/code-review-posts 브랜치에 push하면 Actions가 대신 게시하는 구조로 바꿨다. 첫 버전에서 여러 파일이 한 번에 넘어가지 않던 문제를 후속 커밋으로 고쳤다. 포트폴리오 쪽은 IRON FIST 소개 슬라이드(외곽 길, 마을 소품, 싸움 자세 설명)와 스크린샷을 갱신했다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": ".github/workflows/publish-code-review.yml:3",
+   "title": "비밀키를 저장소 secret에만 두고 변경분만 골라 올리는 워크플로",
+   "code": "on:\n  push:\n    branches: [claude/code-review-posts]\n    paths: ['reviews/**.json']\n  workflow_dispatch:",
+   "comment": "REVIEW_KEY가 예약 작업 쪽에 전혀 노출되지 않고, 이전 커밋과의 diff로 추가·수정된 글만 올리며 수동 실행 시에는 전체 재게시를 지원한다. 네트워크 제약을 우회하면서 권한 경계는 오히려 좁아졌다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "info",
+   "category": "버그",
+   "file": ".github/workflows/publish-code-review.yml:36",
+   "title": "파일 목록을 env로 넘기고 xargs로 분해한 수정은 올바른 방향",
+   "code": "FILES: ${{ steps.pick.outputs.files }}\n...\necho \"$FILES\" | xargs node scripts/code-review/publish.mjs",
+   "comment": "출력값을 ${{ }}로 셸 본문에 직접 끼워 넣으면 줄바꿈이 있는 목록이 명령을 깨뜨릴 수 있었는데, env 경유로 바꿔 해결했다. 파일명이 공백을 포함하지 않는 전제(날짜-저장소.json)라 xargs로 충분하다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "warning",
+   "category": "버그",
+   "file": ".github/workflows/publish-code-review.yml:28",
+   "title": "변경 파일이 없을 때 'files != 빈 문자열' 조건이 통과할 수 있음 (확인 필요)",
+   "code": "echo \"files<<EOF\" >> \"$GITHUB_OUTPUT\"; echo \"$FILES\" >> \"$GITHUB_OUTPUT\"; echo \"EOF\" >> ...\n...\nif: steps.pick.outputs.files != ''",
+   "comment": "FILES가 비어도 echo가 빈 줄을 쓰므로 출력이 개행 하나가 되어 조건이 참이 될 가능성이 있다(GitHub가 출력 끝 개행을 다듬는지는 확인 필요). 통과하면 인자 없는 publish.mjs가 실행돼 실패할 수 있다.",
+   "suggestion": "[ -n \"$FILES\" ] && echo ... 로 비어 있을 때는 출력을 쓰지 않거나 publish.mjs가 인자 없음을 정상 종료로 처리하게 한다."
+  },
+  {
+   "severity": "warning",
+   "category": "보안",
+   "file": ".github/workflows/publish-code-review.yml:35",
+   "title": "vars 값을 셸 문자열에 직접 보간",
+   "code": "printf 'REACT_APP_SUPABASE_URL=%s\\n...' '${{ vars.SUPABASE_URL }}' '${{ vars.SUPABASE_ANON_KEY }}' > .env",
+   "comment": "저장소 변수라 신뢰 범위가 좁고 값 자체도 공개용(anon) 키이지만, 값에 따옴표가 들어가면 셸이 깨진다. github.event.before 역시 같은 방식으로 보간된다.",
+   "suggestion": "env: 블록에 넣고 \"$SUPABASE_URL\" 로 참조한다."
+  },
+  {
+   "severity": "info",
+   "category": "가독성",
+   "file": "src/App.js",
+   "title": "소개 슬라이드 문구가 큰 App.js에 직접 박혀 있어 갱신 때마다 한 줄 diff가 큼",
+   "code": "(IRON FIST 슬라이드 텍스트 갱신 3건)",
+   "comment": "세 커밋 모두 App.js 한 줄 수정과 이미지 교체인데, 게임이 바뀔 때마다 사이트 코드를 고치는 구조다. 슬라이드 데이터를 별도 JSON/모듈로 빼면 변경 범위가 줄어든다.",
+   "suggestion": "프로젝트 소개 데이터를 src/data 로 분리한다."
+  }
+ ],
+ "commits": [
+  {
+   "sha": "5fe147524d24d0a9a961ea0a38697eb6611e770f",
+   "message": "fix: 리뷰 올리기 워크플로가 여러 파일을 한 번에 넘기도록",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/5fe147524d24d0a9a961ea0a38697eb6611e770f"
+  },
+  {
+   "sha": "1c505bcf08d351963ab28e52bff8117370f39545",
+   "message": "chore: 코드 리뷰 글을 GitHub Actions 로 올리기 (클라우드 환경이 Supabase 로 직접 못 나감)",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/1c505bcf08d351963ab28e52bff8117370f39545"
+  },
+  {
+   "sha": "1cce1524f37eea982c869daa26fdb2e4f25a1a59",
+   "message": "IRON FIST: 싸움 자세·Ctrl 공격 설명 추가",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/1cce1524f37eea982c869daa26fdb2e4f25a1a59"
+  },
+  {
+   "sha": "1b740cfc3d57a8d43e2952c378df5e83ee32b0ae",
+   "message": "IRON FIST: 외곽 길과 사냥 구역 슬라이드 갱신",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/1b740cfc3d57a8d43e2952c378df5e83ee32b0ae"
+  },
+  {
+   "sha": "d9cefb7e6bed38c9bea3151941ce36f977c21a70",
+   "message": "IRON FIST: 경계 마을 소품(가로등·노점·수레·통·꽃밭)도 Firefly 그림으로 — 글과 스크린샷 갱신",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/d9cefb7e6bed38c9bea3151941ce36f977c21a70"
+  }
+ ]
+}
