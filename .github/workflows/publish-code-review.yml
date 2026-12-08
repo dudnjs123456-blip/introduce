@@ -1,0 +1,38 @@
+# 클라우드 예약 작업은 Supabase 주소로 직접 나갈 수 없어서(네트워크 정책 403),
+# 리뷰 JSON 을 claude/code-review-posts 브랜치의 reviews/ 에 push 하면 여기서 대신 올린다.
+name: publish code review
+
+on:
+  push:
+    branches: [claude/code-review-posts]
+    paths: ['reviews/**.json']
+  workflow_dispatch: # 손으로 돌리면 reviews/ 의 모든 글을 다시 올림 (같은 날·저장소 글은 덮어씀)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 올릴 글 고르기
+        id: pick
+        run: |
+          BEFORE='${{ github.event.before }}'
+          if [ '${{ github.event_name }}' = 'workflow_dispatch' ] || [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            FILES=$(ls reviews/*.json 2>/dev/null || true)
+          else
+            FILES=$(git diff --name-only --diff-filter=AM "$BEFORE" "${{ github.sha }}" -- 'reviews/*.json')
+          fi
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"; echo "$FILES" >> "$GITHUB_OUTPUT"; echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "$FILES"
+      - name: Supabase 에 올리기
+        if: steps.pick.outputs.files != ''
+        env:
+          REVIEW_KEY: ${{ secrets.REVIEW_KEY }}
+        run: |
+          printf 'REACT_APP_SUPABASE_URL=%s\nREACT_APP_SUPABASE_ANON_KEY=%s\n' '${{ vars.SUPABASE_URL }}' '${{ vars.SUPABASE_ANON_KEY }}' > .env
+          node scripts/code-review/publish.mjs ${{ steps.pick.outputs.files }}

@@ -1,7 +1,7 @@
 # 매일 코드 리뷰 — 예약 작업 지시문
 
 클라우드 예약 작업(Claude Code routine)이 매일 00:10(한국 시간)에 이 지시를 따른다.
-글쓰기 키(REVIEW_KEY)는 이 파일에 없고 예약 작업 설정에만 있다.
+글쓰기 키(REVIEW_KEY)는 이 파일에 없고 GitHub 저장소 secret 에만 있다.
 
 ## 할 일
 
@@ -22,8 +22,8 @@
    범위는 `REVIEW_DATE 00:00:00 +09:00` ~ `REVIEW_DATE 23:59:59 +09:00`.
 2. 저장소마다:
    - 클론이 얕을 수 있으니 `git fetch --all --quiet --shallow-since="7 days ago"` (실패하면 `git fetch --all --unshallow`).
-   - `git log --remotes --no-merges --since=... --until=... --format='%H%x09%an%x09%s'` 로 커밋 목록.
-     여러 브랜치에 같은 커밋이 있으면 한 번만.
+   - `git log --exclude='*/claude/code-review-posts' --remotes --no-merges --since=... --until=... --format='%H%x09%an%x09%s'` 로 커밋 목록.
+     여러 브랜치에 같은 커밋이 있으면 한 번만. (introduce 의 claude/code-review-posts 브랜치는 리뷰 글 보관용이라 리뷰 대상이 아니다.)
    - 커밋이 하나도 없으면 그 저장소는 건너뛴다 (글을 올리지 않음).
    - `git show --stat <sha>` 로 바뀐 파일을 훑고, 중요해 보이는 파일은 `git show <sha> -- <file>` 로 diff 를 자세히 읽는다.
      필요하면 해당 파일 전체를 열어 앞뒤 맥락을 확인한다. lock 파일·빌드 결과물·이미지·자동 생성 파일은 건너뛴다.
@@ -58,13 +58,22 @@
 }
 ```
 
-5. 올리기: `cd <introduce 클론 폴더> && REVIEW_KEY=<키> node scripts/code-review/publish.mjs /tmp/review-*.json`
-   `OK ...` 가 저장소 수만큼 나오면 끝. 실패하면 메시지를 보고 JSON 을 고쳐 다시 올린다.
+5. 올리기 — 클라우드 환경은 Supabase 주소로 직접 나갈 수 없다(프록시 403). 그래서 GitHub 으로 보낸다:
+   ```
+   cd <introduce 클론 폴더>
+   git fetch origin claude/code-review-posts
+   git checkout -B claude/code-review-posts origin/claude/code-review-posts
+   mkdir -p reviews && for f in /tmp/review-*.json; do cp "$f" "reviews/<REVIEW_DATE>-$(basename "$f" .json | sed 's/^review-//').json"; done
+   git add reviews && git commit -m "review: <REVIEW_DATE>" && git push origin claude/code-review-posts
+   ```
+   push 하면 GitHub Actions(publish code review)가 바뀐 JSON 을 Supabase 에 올린다.
+   이 브랜치·reviews/ 폴더에만 커밋한다 (main 이나 다른 파일은 건드리지 않음). push 가 거절되면 fetch 후 rebase 해서 다시 push.
+   (Supabase 에 직접 닿는 환경이라면 예전처럼 `REVIEW_KEY=<키> node scripts/code-review/publish.mjs /tmp/review-*.json` 도 된다.)
 
 ## 규칙
 
 - 모든 글은 **한국어**로, 개발자가 읽기 좋은 리뷰 톤으로 쓴다.
 - 이 글은 공개 포트폴리오에 그대로 보인다. 코드 발췌에 API 키·비밀번호·토큰·개인정보가 있으면 `***` 로 가린다.
-- 저장소 코드를 수정·커밋·push 하지 않는다. 리뷰를 올리는 것만 한다.
+- 저장소 코드를 수정하지 않는다. 커밋·push 는 위 5번의 claude/code-review-posts 브랜치 reviews/ 폴더에만 한다.
 - 키(REVIEW_KEY)를 파일로 저장하거나 출력하지 않는다.
 - 마지막에 저장소별 커밋 수, 올린 글 제목을 짧게 보고한다.
