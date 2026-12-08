@@ -1,0 +1,47 @@
+{
+ "review_date": "2026-12-07",
+ "repo": "dudnjs123456-blip/introduce",
+ "title": "포트폴리오 IRON FIST 슬라이드를 새 마을·2층 객실 내용으로 갱신",
+ "summary": "ONE 프로젝트의 변경(경계 마을 화풍 교체, 달빛 여관 2층 객실)을 포트폴리오 슬라이드 문구와 스크린샷에 반영한 문서성 커밋 두 개다. 코드 로직 변경은 없고 App.js 의 슬라이드 데이터와 이미지 파일만 바뀌었다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": "src/App.js",
+   "title": "슬라이드가 데이터 배열이라 문구·이미지 교체만으로 갱신된다",
+   "code": "{ type: 'image_text', title: '5-2. 실제 화면: 달빛 여관과 2층 내 방', image: '/ironfist-inn-room.jpg', ... }",
+   "comment": "본 프로젝트가 바뀔 때마다 같은 형식의 항목 한 줄만 고치면 되어 반영 비용이 낮다. 새 이미지는 -v2 같은 새 파일명으로 추가해 캐시 문제도 피했다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "info",
+   "category": "가독성",
+   "file": "src/App.js",
+   "title": "한 줄이 매우 긴 content 문자열",
+   "code": "content: '마을의 달빛 여관 문으로 걸어 들어가면 1층에 씻는 곳(...) ...'",
+   "comment": "설명이 한 줄에 길게 들어가 diff 로 무엇이 바뀌었는지 읽기 어렵다.",
+   "suggestion": "슬라이드 데이터를 별도 JSON/모듈로 분리하거나 문장을 배열로 나눠 두면 리뷰가 쉬워진다."
+  },
+  {
+   "severity": "info",
+   "category": "성능",
+   "file": "public/ironfist-village-v2.jpg",
+   "title": "스크린샷이 계속 누적된다",
+   "code": "public/ironfist-village-v2.jpg (188KB), ironfist-inn-room.jpg (118KB)",
+   "comment": "옛 이미지(ironfist-village.jpg, ironfist-inn.png)를 더 이상 참조하지 않으면 정리해도 된다(참조 여부 확인 필요).",
+   "suggestion": "미사용 이미지 제거."
+  }
+ ],
+ "commits": [
+  {
+   "sha": "4272cfe2ced41f08c29ab356447bd3225cd13803",
+   "message": "docs: IRON FIST 달빛 여관 슬라이드를 2층 개인 객실로 갱신",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/4272cfe2ced41f08c29ab356447bd3225cd13803"
+  },
+  {
+   "sha": "82e022a89f95a8188220e46df668885d00f19a83",
+   "message": "feat: IRON FIST 경계 마을 — 새 스크린샷",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/82e022a89f95a8188220e46df668885d00f19a83"
+  }
+ ]
+}
