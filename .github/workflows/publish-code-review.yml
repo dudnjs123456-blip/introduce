@@ -33,6 +33,7 @@ jobs:
         if: steps.pick.outputs.files != ''
         env:
           REVIEW_KEY: ${{ secrets.REVIEW_KEY }}
+          FILES: ${{ steps.pick.outputs.files }}
         run: |
           printf 'REACT_APP_SUPABASE_URL=%s\nREACT_APP_SUPABASE_ANON_KEY=%s\n' '${{ vars.SUPABASE_URL }}' '${{ vars.SUPABASE_ANON_KEY }}' > .env
-          node scripts/code-review/publish.mjs ${{ steps.pick.outputs.files }}
+          echo "$FILES" | xargs node scripts/code-review/publish.mjs
