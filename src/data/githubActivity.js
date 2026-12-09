@@ -11,9 +11,10 @@ export const TRACKED_REPOS = [
   { repo: 'Albartoon', label: '알바툰' },
   { repo: 'ai-law-scanner', label: 'AI 법령 진단' },
   { repo: 'drone-delivery-sim', label: '드론 시뮬레이터' },
+  { repo: 'tonight-suspect', label: '오늘 밤의 용의자' },
 ];
 
-const CACHE_KEY = 'yyw-github-activity-v15';
+const CACHE_KEY = 'yyw-github-activity-v16';
 const CACHE_MS = 10 * 60 * 1000;
 
 // 내용 없이 의미 없는 커밋 메시지는 기록에서 뺀다.
