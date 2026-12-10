@@ -1,0 +1,66 @@
+{
+  "review_date": "2026-12-10",
+  "repo": "dudnjs123456-blip/introduce",
+  "title": "오늘 밤의 용의자 — 플레이 흐름 갤러리와 포트폴리오 안 바로 플레이(iframe) 추가",
+  "summary": "오늘 밤의 용의자 프로젝트 상세에 Render 배포 플레이 링크를 연결하고, 6장짜리 휴대폰 화면 갤러리 슬라이드와 클릭하면 게임 iframe 이 뜨는 '바로 플레이' 슬라이드를 추가했습니다. 기존 슬라이드 시스템에 gallery/play 타입을 얹는 방식이라 변경 범위가 작고 일관됩니다. 서버 콜드스타트를 고려해 iframe 을 클릭 후에 로드하는 점이 좋았습니다. 다만 iframe 로드 실패 처리와 접근성 면에서 보완할 여지가 있습니다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "성능",
+      "file": "src/App.js:17",
+      "title": "클릭 전에는 iframe 을 만들지 않아 무료 서버를 불필요하게 깨우지 않음",
+      "code": "const [started, setStarted] = useState(false);\n...\n{started ? (\n  <iframe src={slide.url} title={slide.title} allow=\"clipboard-write\" />\n) : (\n  <button type=\"button\" className=\"play-start\" onClick={() => setStarted(true)}>",
+      "comment": "슬라이드를 넘기기만 해도 Render 무료 서버가 깨어나는 걸 막고, 모달 열 때의 초기 로딩도 가볍게 유지합니다. 안내 문구(첫 접속 1분)로 기대치도 맞춰 줍니다. 슬라이드에 key={currentSlideIndex} 를 줘서 다른 슬라이드로 갔다 오면 상태가 초기화되는 점도 의도에 맞습니다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "보안",
+      "file": "src/App.js:25",
+      "title": "iframe 에 sandbox 속성이 없음",
+      "code": "<iframe src={slide.url} title={slide.title} allow=\"clipboard-write\" />",
+      "comment": "외부 오리진이라 부모 문서에 직접 접근은 못 하지만, 팝업·네비게이션·폼 제출 등 제약이 전혀 없는 상태입니다. 본인이 운영하는 게임이므로 위험이 크진 않으나, 외부 URL 을 데이터로 받는 구조라 나중에 다른 URL 이 들어가도 같은 권한을 갖게 됩니다.",
+      "suggestion": "sandbox=\"allow-scripts allow-same-origin allow-forms allow-popups\" 를 달고 필요한 권한만 열어 보세요. Socket.IO 동작에는 allow-scripts, allow-same-origin 이 필요합니다."
+    },
+    {
+      "severity": "warning",
+      "category": "버그",
+      "file": "src/App.js:24",
+      "title": "서버가 깨어나지 못하거나 로드가 실패해도 사용자에게 알려 주지 않음",
+      "code": "{started ? (\n  <iframe src={slide.url} ... />",
+      "comment": "iframe 은 onError 로 HTTP 오류를 잡지 못해, 서버가 1분 넘게 응답하지 않으면 빈 검은 화면만 남습니다. 무료 서버 특성상 실제로 일어날 수 있는 상황입니다. (확인 필요: Render 가 502 페이지를 내려주는지 여부)",
+      "suggestion": "iframe 로드 중에는 '서버를 깨우는 중…' 스피너를 겹쳐 두고 onLoad 에서 숨기며, 일정 시간 뒤에도 안 뜨면 '새 창에서 열기' 를 강조해 안내하면 좋습니다."
+    },
+    {
+      "severity": "info",
+      "category": "접근성",
+      "file": "src/App.js:208",
+      "title": "갤러리 이미지 클릭 핸들러가 img 에 직접 붙어 키보드로 접근 불가",
+      "code": "<img src={item.image} alt={item.caption} onClick={() => window.open(item.image, '_blank')} />",
+      "comment": "img 에 onClick 만 있으면 키보드·스크린리더 사용자는 확대 보기를 쓸 수 없습니다. 또한 window.open 에 noopener 가 없어 같은 사이트 이미지라 위험은 낮지만 습관적으로 붙이는 편이 안전합니다. alt 에 단계 이름만 들어가 설명이 부족한 점도 있습니다.",
+      "suggestion": "<a href={item.image} target=\"_blank\" rel=\"noopener noreferrer\"><img .../></a> 로 감싸면 JS 없이도 동작하고 접근성도 해결됩니다. alt 는 item.text 를 활용해도 좋습니다."
+    },
+    {
+      "severity": "info",
+      "category": "구조",
+      "file": "src/App.js:392",
+      "title": "슬라이드 번호가 제목 문자열에 하드코딩되어 슬라이드 추가 시 전부 수동 갱신",
+      "code": "{ type: 'gallery', title: '2. 플레이 흐름 한눈에', ...\n{ type: 'play', title: '10. 지금 바로 플레이', ...\n{ type: 'tech_stack', title: '11. 기술 스택', ...",
+      "comment": "이번 변경에서도 슬라이드 2장이 추가되며 뒤의 제목 번호를 모두 손으로 고쳤습니다. 누락·중복 번호가 생기기 쉽습니다. 이미 슬라이드 카운터(NN / NN)가 있어 번호 중복이기도 합니다.",
+      "suggestion": "제목에서 번호를 빼거나, 렌더 시 인덱스로 붙이도록 바꾸는 것을 고려해 보세요."
+    },
+    {
+      "severity": "info",
+      "category": "성능",
+      "file": "public/suspect-play-*.jpg",
+      "title": "이미지 교체로 용량은 줄었지만 갤러리는 원본을 168px 썸네일로 표시",
+      "code": ".gallery-item img { width: 168px; aspect-ratio: 390 / 844; object-fit: cover; }",
+      "comment": "6장 합계 약 400KB 로 부담은 크지 않지만, 확대 시와 썸네일이 같은 파일입니다. 현재 규모에서는 문제 없고 loading=\"lazy\" 정도만 추가해도 모달 첫 열림이 가벼워집니다.",
+      "suggestion": "img 에 loading=\"lazy\" 를 추가하세요."
+    }
+  ],
+  "commits": [
+    { "sha": "a99c6265d3651c2b71d808c709fe86bac712062b", "message": "오늘 밤의 용의자: 플레이 흐름 갤러리 6장 + 포트폴리오 안에서 바로 플레이", "url": "https://github.com/dudnjs123456-blip/introduce/commit/a99c6265d3651c2b71d808c709fe86bac712062b" },
+    { "sha": "86646c1b4cb3d00e91d1e027cff6912b1c9de8fb", "message": "포트폴리오: 오늘 밤의 용의자 플레이 링크(Render) 연결", "url": "https://github.com/dudnjs123456-blip/introduce/commit/86646c1b4cb3d00e91d1e027cff6912b1c9de8fb" }
+  ]
+}
