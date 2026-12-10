@@ -14,6 +14,31 @@ const DRONE_TAIL_NO = 13 + DRONE_PLAN_SLIDES.filter((s) => s.type !== 'title').l
 // 발표형 슬라이드 스타일(큰 글씨, 화면 캡처 크기 고정)을 쓰는 프로젝트
 const PRESENTATION_PROJECTS = ['eywa', 'ironfist'];
 
+// 포트폴리오 안에서 바로 플레이: 누르기 전에는 서버를 깨우지 않도록 iframe 을 늦게 띄운다
+const PlaySlide = ({ slide }) => {
+  const [started, setStarted] = useState(false);
+  return (
+    <div className="slide slide-play">
+      <h3 className="slide-title-sm">{slide.title}</h3>
+      <p className="slide-text">{slide.content}</p>
+      <div className="play-phone">
+        {started ? (
+          <iframe src={slide.url} title={slide.title} allow="clipboard-write" />
+        ) : (
+          <button type="button" className="play-start" onClick={() => setStarted(true)}>
+            <span className="play-start-icon" aria-hidden="true">▶</span>
+            <span>여기서 바로 플레이</span>
+            <small>첫 접속은 서버가 깨어나는 데 1분쯤 걸릴 수 있어요</small>
+          </button>
+        )}
+      </div>
+      <div className="project-detail-links">
+        <a href={slide.url} target="_blank" rel="noopener noreferrer" className="btn-modal-link">새 창에서 열기 (친구에게 방 코드 공유)</a>
+      </div>
+    </div>
+  );
+};
+
 // 프로젝트 상세 모달: 기본 정보 ↔ 슬라이드 보기. Esc 키나 바깥 클릭으로 닫힌다.
 const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
   const project = projects.find(p => p.id === selectedProjectId);
@@ -173,6 +198,23 @@ const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
                   </div>
                   <p className="slide-text">{currentSlide.content}</p>
                 </div>
+              )}
+              {currentSlide.type === 'gallery' && (
+                <div className="slide slide-gallery">
+                  <h3 className="slide-title-sm">{currentSlide.title}</h3>
+                  {currentSlide.content && <p className="slide-text">{currentSlide.content}</p>}
+                  <div className="gallery-strip">
+                    {currentSlide.items.map((item, index) => (
+                      <figure key={item.image} className="gallery-item">
+                        <img src={item.image} alt={item.caption} onClick={() => window.open(item.image, '_blank')} />
+                        <figcaption><strong>{index + 1}. {item.caption}</strong><span>{item.text}</span></figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {currentSlide.type === 'play' && (
+                <PlaySlide key={currentSlideIndex} slide={currentSlide} />
               )}
               {currentSlide.type === 'links' && (
                 <div className="slide slide-links">
@@ -348,15 +390,24 @@ useEffect(() => {
       slides: [
         { type: 'title', title: '오늘 밤의 용의자', subtitle: '증거로 범인을 잡는 2D 실시간 멀티플레이 머더미스터리 · AI 증인 · AI 협업 개발' },
         { type: 'text', title: '1. 프로젝트 개요', content: '친구 3~4명이 각자 휴대폰 브라우저로 같은 게임방에 들어와, 호텔 3층 지도를 실시간으로 돌아다니며 범인을 찾는 추리 게임입니다.\n마피아·어몽어스와 다른 점은 두 가지입니다. 첫째, 말을 잘하는 사람이 아니라 증거를 잘 모은 사람이 이깁니다. 둘째, 사건마다 고유 규칙이 있고 첫 사건의 규칙은 "시간 되감기"입니다.\n진행 순서는 대기실 → 역할 확인 → 1차 수사(150초) → 회의 → 2차 수사(150초) → 범인 지목 → 진상 공개입니다.' },
-        { type: 'image_text', title: '2. 실제 화면: 수사', image: '/suspect-search.jpg', imageClassName: 'eywa-screen-image', content: '방향 버튼, 키보드, 지도 탭으로 한 칸씩 움직입니다. 내가 있는 방 밖은 어둡게 보이고, 같은 방에 있는 사람만 보입니다. 노란 ? 옆에 가면 "조사하기"가 나오고, 먼저 조사한 사람만 내용을 압니다. 이미 조사된 곳은 모두에게 "누군가 조사해 간 흔적"으로 표시됩니다. 점선 테두리 인물은 사람이 부족해서 자기 방에 서 있는 NPC입니다.' },
-        { type: 'text', title: '3. 증거를 내가 고르는 회의', content: '회의에서는 움직일 수 없고, 내가 찾은 증거를 "회의에 공개"할지 직접 고릅니다. 공개한 증거만 모두에게 보입니다.\n그래서 내 비밀이 드러나는 증거(예: 비서의 장부)를 숨길지, 범인을 잡기 위해 공개할지 고민하게 됩니다. 범인은 수사 중 약병을 치워 다른 사람이 빈 가방만 보게 하거나, 가수의 진주를 특실에 심어 의심을 돌릴 수 있습니다.\n최다 득표자가 범인이면 탐정단 승리, 아니면 범인 승리입니다.' },
-        { type: 'image_text', title: '4. 실제 화면: 시간 되감기', image: '/suspect-meeting.jpg', imageClassName: 'eywa-screen-image', content: '벨보이 진술 메모가 회의에 공개되어 9:40 장면이 열린 모습입니다. 지도 위에 얼굴 없는 흔적 "검은 가방 · 안경"(복도)과 "찻잔 쟁반 · 붉은 드레스"(특실)가 점선 원으로 나타납니다. 누구인지는 알려 주지 않고, 인물의 생김새와 알리바이를 비교해 플레이어가 추리합니다. 9:30·9:50 장면은 각각 다른 증거가 공개되어야 열립니다.' },
-        { type: 'text', title: '5. AI 증인 벨보이', content: '린넨실의 벨보이에게는 수사마다 한 번씩 자유롭게 질문할 수 있고, Claude API(Haiku)가 대답합니다.\n• 증인이 실제로 보고 들은 다섯 가지만 사실로 말하고, 모르는 건 얼버무리도록 프롬프트를 설계\n• 범인을 단정하지 않고, 1~3문장 구어체 대사만 출력\n• 프롬프트에 범인 정보를 아예 넣지 않아, 질문으로 속여도 정답이 새지 않음\n• 답은 질문한 사람에게 먼저 한 글자씩 스트리밍하고, 회의에서 모두에게 공개\n• API 키가 없거나 실패하면 키워드 기반 답변으로 대체해 게임이 멈추지 않음' },
-        { type: 'text', title: '6. 비밀을 지키는 서버 구조', content: '이 게임은 정보가 새면 바로 망가집니다. 그래서 두 가지 원칙으로 만들었습니다.\n• 서버만 진행: 휴대폰은 "오른쪽으로 한 칸", "이 증거 조사" 같은 의도만 보내고, 서버가 벽·거리·단계·역할을 검사한 뒤 상태를 바꿉니다.\n• 사람마다 다른 화면 정보: 서버가 플레이어마다 보여도 되는 정보만 골라 따로 보냅니다. 남의 비밀, 범인 여부, 남이 찾은 증거 내용, 다른 방 사람의 위치는 아예 전송하지 않습니다.\n방장이 나가도 게임은 계속되고, 같은 방 코드와 닉네임으로 다시 들어오면 자리와 증거가 복구됩니다.' },
-        { type: 'image_text', title: '7. 실제 화면: 진상 공개', image: '/suspect-end.jpg', imageClassName: 'eywa-screen-image', content: '투표가 끝나면 승패, 진상, 범인이 몰래 한 공작, 투표 결과, 모든 인물의 비밀, 모든 증거와 누가 찾고 숨겼는지가 공개됩니다. 방장이 "다시 하기"를 누르면 같은 멤버로 대기실로 돌아갑니다.' },
-        { type: 'text', title: '8. AI 협업 방식과 배운 점', content: '게임 규칙, 사건 데이터, 기술 스택, 아키텍처 원칙을 담은 기획서를 먼저 직접 쓰고, Claude Code에게 전달해 구현했습니다.\n특히 "비밀 정보는 당사자에게만 보낸다", "사건은 코드와 분리된 JSON으로 둔다" 같은 원칙을 미리 정해 둔 덕분에, 결과물이 방향에 맞는지 기준을 두고 확인할 수 있었습니다.\n완성 뒤에는 두 사람이 실제 소켓으로 처음부터 끝까지 플레이하는 자동 테스트 47개 항목(벽 통과 차단, 범인 행동 검증, 정보 누출 여부, 재접속 복구 등)과 휴대폰 화면 캡처로 확인했습니다. 실시간 게임은 "무엇을 보여 줄지"보다 "무엇을 보내지 않을지"를 먼저 설계해야 한다는 것을 배웠습니다.' },
-        { type: 'tech_stack', title: '9. 기술 스택', content: 'React와 Vite로 모바일 세로 화면을, SVG로 지도를, Node.js·Express·Socket.IO로 실시간 서버를, Anthropic SDK(Claude Haiku)로 AI 증인을 구현했고, 서버와 화면이 같은 TypeScript 타입과 지도 규칙을 공유합니다.' },
-        { type: 'links', title: '10. 플레이 · 코드 보기', content: '아래 링크에서 바로 플레이할 수 있습니다. 휴대폰이나 브라우저 창 3~4개로 같은 방 코드에 들어오면 됩니다. 무료 서버라 한동안 접속이 없으면 잠들어, 첫 접속은 1분 정도 걸릴 수 있습니다. 전체 코드와 사건 데이터(JSON)는 GitHub 공개 저장소에서 확인할 수 있습니다.' }
+        { type: 'gallery', title: '2. 플레이 흐름 한눈에', content: '배포된 실제 사이트에서 휴대폰 화면(390×844)으로 한 판을 진행하며 찍은 화면입니다. 옆으로 넘기고, 누르면 크게 볼 수 있습니다.', items: [
+          { image: '/suspect-play-1-entry.jpg', caption: '입장', text: '닉네임을 넣고 방을 만들거나 4자리 방 코드로 참가합니다. 같은 닉네임으로 다시 들어오면 자리를 이어받습니다.' },
+          { image: '/suspect-play-2-lobby.jpg', caption: '대기실', text: '방 코드를 친구에게 알려 주고 방장이 시작합니다. 4명이 안 되면 빈자리는 NPC가 채웁니다.' },
+          { image: '/suspect-play-3-role.jpg', caption: '역할 카드', text: '나만 보는 인물·알리바이·비밀이 나옵니다. 범인에게는 범인 지령과 공작 방법이 함께 보입니다.' },
+          { image: '/suspect-play-4-search.jpg', caption: '수사', text: '지도에서 한 칸씩 움직이며 노란 ?를 조사합니다. 범인만 "약병 치우기" 같은 공작 버튼을 봅니다.' },
+          { image: '/suspect-play-5-meeting.jpg', caption: '회의 · 시간 되감기', text: '찾은 증거 중 무엇을 공개할지 고릅니다. 벨보이 진술이 공개되면 9:40 장면의 흔적이 나타납니다.' },
+          { image: '/suspect-play-6-end.jpg', caption: '진상 공개', text: '투표 결과와 진범, 범인의 공작, 모든 인물의 비밀이 한 번에 공개됩니다.' }
+        ] },
+        { type: 'image_text', title: '3. 실제 화면: 수사', image: '/suspect-play-4-search.jpg', imageClassName: 'eywa-screen-image', content: '방향 버튼, 키보드, 지도 탭으로 한 칸씩 움직입니다. 내가 있는 방 밖은 어둡게 보이고, 같은 방에 있는 사람만 보입니다. 노란 ? 옆에 가면 "조사하기"가 나오고(증거가 여럿 붙어 있으면 "왼쪽", "오른쪽 위"처럼 방향으로 구분), 먼저 조사한 사람만 내용을 압니다. 이 화면은 범인 시점이라 범인에게만 보이는 "약병 치우기" 버튼이 함께 보입니다. 이미 조사된 곳은 모두에게 "누군가 조사해 간 흔적"으로 표시됩니다. 점선 테두리 인물은 사람이 부족해서 자기 방에 서 있는 NPC입니다.' },
+        { type: 'text', title: '4. 증거를 내가 고르는 회의', content: '회의에서는 움직일 수 없고, 내가 찾은 증거를 "회의에 공개"할지 직접 고릅니다. 공개한 증거만 모두에게 보입니다.\n그래서 내 비밀이 드러나는 증거(예: 비서의 장부)를 숨길지, 범인을 잡기 위해 공개할지 고민하게 됩니다. 범인은 수사 중 약병을 치워 다른 사람이 빈 가방만 보게 하거나, 가수의 진주를 특실에 심어 의심을 돌릴 수 있습니다.\n최다 득표자가 범인이면 탐정단 승리, 아니면 범인 승리입니다.' },
+        { type: 'image_text', title: '5. 실제 화면: 시간 되감기', image: '/suspect-play-5-meeting.jpg', imageClassName: 'eywa-screen-image', content: '벨보이 진술 메모가 회의에 공개되어 9:40 장면이 열린 모습입니다. 지도 위에 얼굴 없는 흔적 "검은 가방 · 안경"(복도)과 "찻잔 쟁반 · 붉은 드레스"(특실)가 점선 원으로 나타납니다. 누구인지는 알려 주지 않고, 인물의 생김새와 알리바이를 비교해 플레이어가 추리합니다. 9:30·9:50 장면은 각각 다른 증거가 공개되어야 열립니다.' },
+        { type: 'text', title: '6. AI 증인 벨보이', content: '린넨실의 벨보이에게는 수사마다 한 번씩 자유롭게 질문할 수 있고, Claude API(Haiku)가 대답합니다.\n• 증인이 실제로 보고 들은 다섯 가지만 사실로 말하고, 모르는 건 얼버무리도록 프롬프트를 설계\n• 범인을 단정하지 않고, 1~3문장 구어체 대사만 출력\n• 프롬프트에 범인 정보를 아예 넣지 않아, 질문으로 속여도 정답이 새지 않음\n• 답은 질문한 사람에게 먼저 한 글자씩 스트리밍하고, 회의에서 모두에게 공개\n• API 키가 없거나 실패하면 키워드 기반 답변으로 대체해 게임이 멈추지 않음' },
+        { type: 'text', title: '7. 비밀을 지키는 서버 구조', content: '이 게임은 정보가 새면 바로 망가집니다. 그래서 두 가지 원칙으로 만들었습니다.\n• 서버만 진행: 휴대폰은 "오른쪽으로 한 칸", "이 증거 조사" 같은 의도만 보내고, 서버가 벽·거리·단계·역할을 검사한 뒤 상태를 바꿉니다.\n• 사람마다 다른 화면 정보: 서버가 플레이어마다 보여도 되는 정보만 골라 따로 보냅니다. 남의 비밀, 범인 여부, 남이 찾은 증거 내용, 다른 방 사람의 위치는 아예 전송하지 않습니다.\n방장이 나가도 게임은 계속되고, 같은 방 코드와 닉네임으로 다시 들어오면 자리와 증거가 복구됩니다.' },
+        { type: 'image_text', title: '8. 실제 화면: 진상 공개', image: '/suspect-play-6-end.jpg', imageClassName: 'eywa-screen-image', content: '두 사람 모두 박정우를 지목해 탐정단이 이긴 판입니다. 투표가 끝나면 승패, 진상, 범인이 몰래 한 공작, 투표 결과, 모든 인물의 비밀, 모든 증거와 누가 찾고 숨겼는지가 공개됩니다. 방장이 "다시 하기"를 누르면 같은 멤버로 대기실로 돌아갑니다.' },
+        { type: 'text', title: '9. AI 협업 방식과 배운 점', content: '게임 규칙, 사건 데이터, 기술 스택, 아키텍처 원칙을 담은 기획서를 먼저 직접 쓰고, Claude Code에게 전달해 구현했습니다.\n특히 "비밀 정보는 당사자에게만 보낸다", "사건은 코드와 분리된 JSON으로 둔다" 같은 원칙을 미리 정해 둔 덕분에, 결과물이 방향에 맞는지 기준을 두고 확인할 수 있었습니다.\n완성 뒤에는 두 사람이 실제 소켓으로 처음부터 끝까지 플레이하는 자동 테스트 47개 항목(벽 통과 차단, 범인 행동 검증, 정보 누출 여부, 재접속 복구 등)과 휴대폰 화면 캡처로 확인했습니다. 실시간 게임은 "무엇을 보여 줄지"보다 "무엇을 보내지 않을지"를 먼저 설계해야 한다는 것을 배웠습니다.' },
+        { type: 'play', title: '10. 지금 바로 플레이', url: 'https://tonight-suspect.onrender.com', content: '포트폴리오 안에서 바로 실행됩니다. 혼자 방을 만들어 시작하면 나머지 인물은 NPC가 맡고, 친구와 하려면 새 창으로 열어 방 코드를 공유하세요. 무료 서버라 한동안 접속이 없으면 잠들어 첫 접속에 1분쯤 걸릴 수 있습니다.' },
+        { type: 'tech_stack', title: '11. 기술 스택', content: 'React와 Vite로 모바일 세로 화면을, SVG로 지도를, Node.js·Express·Socket.IO로 실시간 서버를, Anthropic SDK(Claude Haiku)로 AI 증인을 구현했고, 서버와 화면이 같은 TypeScript 타입과 지도 규칙을 공유합니다.' },
+        { type: 'links', title: '12. 플레이 · 코드 보기', content: '아래 링크에서 바로 플레이할 수 있습니다. 휴대폰이나 브라우저 창 3~4개로 같은 방 코드에 들어오면 됩니다. 무료 서버라 한동안 접속이 없으면 잠들어, 첫 접속은 1분 정도 걸릴 수 있습니다. 전체 코드와 사건 데이터(JSON)는 GitHub 공개 저장소에서 확인할 수 있습니다.' }
       ]
     },
     {
