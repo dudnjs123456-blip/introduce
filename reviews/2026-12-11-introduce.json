@@ -1,0 +1,48 @@
+{
+  "review_date": "2026-12-11",
+  "repo": "dudnjs123456-blip/introduce",
+  "title": "오늘 밤의 용의자 — 리디자인 시안 이미지를 두 차례 교체",
+  "summary": "하루 동안 커밋 2개가 올라왔고, 둘 다 '오늘 밤의 용의자' 프로젝트의 표지와 플레이 화면 시안 이미지 7장(public/suspect-*.jpg)을 교체하는 작업이다. 1938 경성 호텔 콘셉트의 리디자인 화면으로 먼저 바꾸고, 약 40분 뒤 캐릭터 초상화가 들어간 화면으로 다시 갈아끼웠다. 코드 변경은 없고 바이너리만 바뀌어 로직 리뷰 대상은 아니다. 파일명을 유지한 채 내용만 교체해서 참조하는 코드를 건드리지 않은 점은 깔끔하지만, 캐시 갱신 여부는 확인이 필요하다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "구조",
+      "file": "public/suspect-cover.jpg",
+      "title": "파일명을 그대로 두고 내용만 교체해 참조 코드 수정이 필요 없었다",
+      "code": "public/suspect-cover.jpg          | Bin 50159 -> 59039 bytes\npublic/suspect-play-1-entry.jpg   | Bin 34421 -> 55323 bytes",
+      "comment": "표지·시안 7장이 모두 같은 경로로 교체되어 컴포넌트나 데이터 쪽 변경 없이 화면이 갱신된다. suspect-play-1~6 형태의 번호 규칙도 일관적이다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "info",
+      "category": "성능",
+      "file": "public/suspect-play-3-role.jpg",
+      "title": "이미지 용량은 50~100KB 수준으로 적절하다",
+      "code": "public/suspect-play-3-role.jpg    | Bin 101876 -> 102370 bytes",
+      "comment": "7장 모두 약 55~102KB 로 포트폴리오 카드·상세에 쓰기 부담 없는 크기다. 두 번째 커밋에서 용량이 거의 그대로여서 압축 품질도 일정하게 유지된 것으로 보인다. (이미지를 직접 열어본 것은 아니고 용량 기준 판단이다.)",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "성능",
+      "file": "public/suspect-cover.jpg",
+      "title": "같은 파일명 교체는 브라우저·CDN 캐시 때문에 옛 이미지가 남을 수 있다",
+      "code": "(파일명 동일, 내용만 변경)",
+      "comment": "정적 호스팅은 이미지에 긴 캐시를 주는 경우가 많아, 방문자나 CDN 에 이전 시안이 보일 수 있다. 하루에 두 번 교체했으므로 더 눈에 띌 수 있다. 배포 환경의 캐시 헤더는 확인하지 못했으므로 확인 필요.",
+      "suggestion": "배포 후 강력 새로고침으로 확인하고, 반복 교체가 잦다면 파일명에 버전을 붙이거나 이미지 URL 에 ?v= 쿼리를 쓰는 방식을 고려해 보자."
+    },
+    {
+      "severity": "info",
+      "category": "가독성",
+      "file": "public/",
+      "title": "시안 이미지를 한 커밋에 묶고 커밋 메시지에 의도를 적었다",
+      "code": "오늘 밤의 용의자: 캐릭터 초상화가 들어간 화면으로 시안·표지 교체",
+      "comment": "두 커밋 모두 '무엇을 왜 바꿨는지'가 제목에 드러난다. 다만 바이너리는 diff 로 확인이 안 되므로 같은 파일을 연달아 두 번 교체하는 대신 마무리된 한 번으로 모으면 저장소 용량 증가를 줄일 수 있다.",
+      "suggestion": "작업 중간 시안은 로컬에서 확정한 뒤 최종본만 커밋하면 git 이력에 쌓이는 이미지 용량이 줄어든다."
+    }
+  ],
+  "commits": [
+    { "sha": "0b20fe06473509208442036c3035b6a491c60134", "message": "오늘 밤의 용의자: 리디자인(1938 경성 호텔) 화면으로 시안·표지 교체", "url": "https://github.com/dudnjs123456-blip/introduce/commit/0b20fe06473509208442036c3035b6a491c60134" },
+    { "sha": "191bac0f90cd6e1e3fdce97e61fc6e9a36fb9eb6", "message": "오늘 밤의 용의자: 캐릭터 초상화가 들어간 화면으로 시안·표지 교체", "url": "https://github.com/dudnjs123456-blip/introduce/commit/191bac0f90cd6e1e3fdce97e61fc6e9a36fb9eb6" }
+  ]
+}
