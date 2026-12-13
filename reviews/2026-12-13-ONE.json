@@ -1,0 +1,66 @@
+{
+  "review_date": "2026-12-13",
+  "repo": "dudnjs123456-blip/ONE",
+  "title": "작은은빛소녀 Q 「한 걸음 너머」 추가와 차원 사냥 공격 보정·너그러운 판정",
+  "summary": "차원 사냥터에 거리를 접어 적 앞으로 나타나 차는 근 기술 「한 걸음 너머」(공 Q)와 서리의 홀림 표식을 넣었습니다. 이어서 키보드 8방향 조작에서 공격이 자주 빗나가는 문제를 공격 보정(자동 회전·접근)과 너그러운 판정(detectHitLenient)으로 풀고, 팔 자세도 권투 가드 대신 가볍게 바꿨습니다. 서울 대전용 판정(detectHit)은 그대로 두고 사냥터 경로만 갈아 끼워 영향 범위를 잘 좁혔고, 기본기 적중률을 시뮬레이션 테스트로 못 박은 점이 좋습니다. 다만 테스트 기준(90%)과 실제 결과(78/80)의 관계, 쿨다운 위치, 주석 위치는 정리가 필요합니다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "구조",
+      "file": "src/game/core/combat.ts:85",
+      "title": "너그러운 판정을 별도 함수로 분리해 서울 대전 판정은 건드리지 않음",
+      "code": "export function detectHitLenient(att: Fighter, def: Fighter): PendingHit | null {\n  const exact = detectHit(att, def);\n  if (exact) return exact;\n  ...\n  if (along <= 0 || along - FIGHTER_RADIUS > mv.range + 0.35 || lateral > 0.75) return null;",
+      "comment": "정확한 판정을 먼저 시도하고 실패했을 때만 정면 상자 판정으로 넘어가서, 철권식 대전의 정밀도는 보존하면서 사냥터만 관대해집니다. 호출부(field.ts)도 플레이어 공격에만 적용하고 몬스터 공격은 정확한 판정 그대로 둔 점이 의도가 분명합니다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "테스트",
+      "file": "scripts/chapter1-sim.ts:196",
+      "title": "커밋 메시지는 80중 78(97.5%)인데 임계값 90%는 여유가 커서 회귀를 늦게 잡을 수 있음",
+      "code": "check('aim assist: basic attacks land on nearby monsters (≥ 90%)', hit / n >= 0.9, `(${hit}/${n})`);",
+      "comment": "거리·각도 조합이 80개뿐이고 몬스터 위치가 시드에 의존하므로, 값이 97.5%에서 90%까지 떨어져도 통과합니다. 보정 수치(ASSIST_RANGE, ASSIST_FRONT)를 만지다 조용히 품질이 내려가도 알기 어렵습니다. 또 실패 2건이 어떤 거리·각도인지 출력하지 않아 원인 파악이 어렵습니다(확인 필요).",
+      "suggestion": "임계값을 현재 결과에 가깝게(예: 95%) 올리고, 실패한 (기술, 거리, 각도)를 check 메시지에 함께 출력하세요."
+    },
+    {
+      "severity": "warning",
+      "category": "핵심 로직",
+      "file": "src/game/core/field.ts:2013",
+      "title": "aimAssist가 매 프레임 플레이어 좌표를 직접 이동시켜 몬스터·장애물과의 겹침을 clampWalk에만 의존",
+      "code": "const go = Math.min(d - a.want, 0.25, a.budget);\nif (go > 0.01) {\n  p.x += ux * go;\n  p.z += uz * go;\n  a.budget -= go;\n  clampWalk(p);\n}",
+      "comment": "접근 이동이 separate()(몸 겹침 해소)보다 앞서 일어나므로, 같은 프레임에 둘이 서로 다른 방향으로 밀면 몬스터와 떨림이 생길 수 있습니다. 다른 사람 화면에는 이 이동이 위치 동기화로만 전달되어 순간 이동처럼 보일 가능성도 있습니다(코드로 확인하지 못함, 확인 필요).",
+      "suggestion": "멀티 접속 상태에서 상대 화면에 어떻게 보이는지 field-sim에 한 케이스 추가하거나, 접근 이동을 separate() 이후로 옮기는 것을 검토하세요."
+    },
+    {
+      "severity": "warning",
+      "category": "보안",
+      "file": "src/components/FieldView.tsx:704",
+      "title": "Q 재사용 대기(4초)가 클라이언트 변수에만 있어 조작된 클라이언트는 무제한 사용 가능",
+      "code": "skillReadyRef.current = now + (fold ? FOLD_COOLDOWN_MS : SKILL_COOLDOWN_MS);",
+      "comment": "타격은 다른 사람에게 '내 컴퓨터가 정한 결과'로 전달되는 구조(호스트 계산 + 클라 판정)라, 쿨다운 우회나 사거리 조작을 서버에서 막을 방법이 없습니다. 지금은 친구끼리 쓰는 협동 사냥터라 허용 가능한 설계지만, 보상(은화·경험치)이 계정에 저장되는 만큼 경쟁 요소가 생기면 문제가 됩니다.",
+      "suggestion": "당장은 문서에 '신뢰 기반 협동 모드'임을 적어 두고, 랭킹·거래가 붙기 전에 보상 상한이나 서버 검증을 도입하세요."
+    },
+    {
+      "severity": "info",
+      "category": "가독성",
+      "file": "src/game/core/field.ts:1879",
+      "title": "rootBurst용 JSDoc이 foldKick 위로 밀려 설명이 뒤섞임",
+      "code": "/**\n * 근이 처음 터진다 (1장 첫 발현): 둘레 몬스터를 크게 밀쳐 내고 빛 글자. ...\n */\n/**\n * 공 Q 「한 걸음 너머」 (작은은빛소녀 주 근): ...\n */\nfoldKick(label: string): boolean {",
+      "comment": "foldKick을 rootBurst 설명 블록과 rootBurst 사이에 끼워 넣어서, rootBurst에는 설명이 없고 foldKick 위에 주석 두 개가 연달아 붙어 있습니다. 에디터 툴팁에서 잘못된 설명이 보일 수 있습니다.",
+      "suggestion": "첫 번째 주석 블록을 rootBurst 바로 위로 옮기세요."
+    },
+    {
+      "severity": "info",
+      "category": "가독성",
+      "file": "scripts/chapter1-sim.ts:1",
+      "title": "새 import가 파일 맨 위 설명 주석보다 앞에 놓임",
+      "code": "import { MOVES } from '../src/game/data/moves';\n// 1장 「기운 수련」: 단계 순서 · 사건 ...\nimport { FieldWorld } from '../src/game/core/field';",
+      "comment": "파일 첫 줄 설명 주석이 두 번째 줄로 밀리고 import가 둘로 갈라졌습니다. 동작에는 영향이 없지만 파일 목적을 한눈에 보기 어렵습니다.",
+      "suggestion": "MOVES import를 다른 import 묶음 안으로 옮기세요."
+    }
+  ],
+  "commits": [
+    { "sha": "ef51bf63d609b8f396ba671adbcde0264dd56319", "message": "fix: 차원 사냥 팔 자세를 가볍게 + 공격 보정 + 내 공격 판정을 너그럽게", "url": "https://github.com/dudnjs123456-blip/ONE/commit/ef51bf63d609b8f396ba671adbcde0264dd56319" },
+    { "sha": "195cf52da49fcbcd8f2df0d5c865218e40204782", "message": "feat: 작은은빛소녀 Q 「한 걸음 너머」", "url": "https://github.com/dudnjs123456-blip/ONE/commit/195cf52da49fcbcd8f2df0d5c865218e40204782" }
+  ]
+}
