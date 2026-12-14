@@ -1,0 +1,114 @@
+{
+ "review_date": "2026-12-14",
+ "repo": "dudnjs123456-blip/ONE",
+ "title": "작은은빛소녀 W·E 기술, 겨울 눈 셰이더, 초상화 묶음 시스템",
+ "summary": "작은은빛소녀의 방어 기술 「접힌 틈」(W)과 이동 기술 「건너뛰기」(E)를 필드 전투와 같은 차원 멀티 동기화까지 구현했고, 12~2월에 사냥터가 눈에 덮이는 셰이더 기반 겨울 연출과 플레이어가 고르는 대화 초상화 묶음(기본1·산타1)을 추가했습니다. 산타 구미호 일러스트·표정 에셋 커밋이 다수 섞여 있습니다. 기존 재질에 셰이더 조각을 끼워 새 모델 없이 눈을 입힌 접근과 순수 데이터 기반 초상화 묶음 설계가 깔끔합니다. 다만 멀티플레이에서 상대가 보낸 상태를 신뢰하는 부분과 눈 셰이더 비용은 확인이 필요합니다.",
+ "findings": [
+  {
+   "severity": "warning",
+   "category": "보안",
+   "file": "src/game/core/field.ts:applyFold",
+   "title": "원격 사용자 상태(e)로 계산 담당 몬스터에 겁주기를 유발할 수 있음",
+   "code": "if (Math.hypot(e[3] - s.x, e[4] - s.z) > 12 || Math.hypot(e[3] - e[1], e[4] - e[2]) > HOP_RANGE + 1) return;\nh.fold = { serial: e[0], ... scare: e[5] === 1 ... };\nif (h.fold.scare && this.isHost) this.scare(e[3], e[4], false);",
+   "comment": "같은 차원 사람이 보낸 DimState.e 값으로 계산 담당(host)의 몬스터가 움찔합니다. 거리 검증은 있지만 쿨다운(대기 6초) 검증은 호스트 쪽에 없어서, 변조된 클라이언트가 serial 만 바꿔 연속 전송하면 몬스터를 계속 무력화할 수 있습니다 (확인 필요).",
+   "suggestion": "호스트가 사람별로 마지막 scare 프레임을 기억해 HOP 대기시간 미만이면 무시하세요."
+  },
+  {
+   "severity": "warning",
+   "category": "버그",
+   "file": "src/game/core/field.ts:foldHop",
+   "title": "건너뛰기 이동 중 clampWalk 가 점마다 호출되어 벽 판정이 한 칸 단위에 의존",
+   "code": "for (let d = 0; d < HOP_RANGE - 1e-6; d += HOP_STEP) {\n  const next = { x: at.x + ux * HOP_STEP, z: at.z + uz * HOP_STEP };\n  clampWalk(next);\n  if ((next.x - at.x) * ux + (next.z - at.z) * uz < HOP_STEP * 0.3) break;",
+   "comment": "0.2m 간격으로 전진하며 막히면 멈추는 방식은 얇은 벽 통과를 막는 좋은 선택이지만, 벽을 따라 미끄러지는 경우(방향 성분만 줄어드는 경우) 0.3 임계값에 걸려 의도보다 일찍 멈출 수 있습니다. 반대로 문턱 높이차가 있는 지형이라면 y 처리가 없어 확인이 필요합니다.",
+   "suggestion": "모서리·경사 근처에서 시뮬레이션 테스트(chapter1-sim)에 케이스를 추가해 보세요."
+  },
+  {
+   "severity": "warning",
+   "category": "성능",
+   "file": "src/game/render/snowKit.ts:addSnow",
+   "title": "모든 재질에 프래그먼트 셰이더 fbm 노이즈 3~4회 추가",
+   "code": "float snN = snFbm(vSnowPos.xz * 0.55 ...);\nvec3 snCol = mix(..., snFbm(vSnowPos.xz * 0.23 + 4.0) * 0.7 + snNoise(vSnowPos.xz * 6.0) * 0.3);",
+   "comment": "눈을 쌓을 재질마다 fragment 단계에서 해시 기반 노이즈를 여러 번 계산합니다. 사냥터에 재질이 많고 모바일/저사양에서는 프레임 드롭 요인이 될 수 있습니다. 실측은 하지 않았으므로 확인 필요입니다.",
+   "suggestion": "눈 마스크를 텍스처로 구워 두거나, 저사양에서는 isWinter 와 별개로 품질 옵션으로 끌 수 있게 하세요."
+  },
+  {
+   "severity": "info",
+   "category": "핵심 로직",
+   "file": "src/game/core/field.ts:foldWard",
+   "title": "접힌 틈: 앞 120° 공격 흘리기 + 환영 미끼",
+   "code": "private wards(def, att, warding) {\n  ...\n  return d < 1e-4 || (dx * def.fx + dz * def.fz) / d >= WARD_FRONT;\n}",
+   "comment": "방어 판정을 내적 한 번(cos 60°)으로 처리하고, 환영(decoy)을 nearestHunter 가 먼저 찾아 몬스터를 속이게 했습니다. 멀티에서는 흘리는 중인 사람의 피격을 호스트가 확정하지 않고 알리기만 하는 설계(그 사람 컴퓨터가 판정)라, 판정 주체가 둘로 갈리는 점은 기억해 둘 만합니다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": "src/game/data/portraits.ts",
+   "title": "초상화 묶음을 데이터 한 줄로 확장 가능하게 재설계",
+   "code": "export const PORTRAIT_SETS: Record<string, PortraitSet[]> = {\n  smallSilverGirl: [\n    { id: 'basic1', label: '기본1', ext: 'png' },\n    { id: 'santa1', label: '산타1', ext: 'webp' },\n  ],\n};",
+   "comment": "하드코딩된 파일 경로 맵을 묶음 id + 파일명 규칙으로 바꿔, 새 묶음은 한 줄과 폴더만 추가하면 됩니다. 없는 id 는 첫 묶음으로 폴백하고 profile 에는 id 만 저장해 기존 세이브와도 호환됩니다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": "src/game/render/snowKit.ts:coverWithSnow",
+   "title": "새 모델 없이 기존 재질에 눈 셰이더를 끼워 겨울 연출",
+   "code": "m.onBeforeCompile = (sh, renderer) => { prev.call(m, sh, renderer); ... };\nm.customProgramCacheKey = () => `${prevKey}|snow-${mode}`;",
+   "comment": "기존 onBeforeCompile 을 체이닝하고 programCacheKey 를 분리해 다른 셰이더 훅과 충돌하지 않게 했습니다. userData.snow/summer 로 재질별 강도와 여름 소품 숨김을 제어하는 점, 발광 재질은 제외하는 점이 좋습니다.",
+   "suggestion": ""
+  }
+ ],
+ "commits": [
+  {
+   "sha": "244105bd52bea5e927ebdba901434f837687845d",
+   "message": "대화 초상화 묶음: 기존 표정은 기본1, 산타 구미호 28표정은 산타1",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/244105bd52bea5e927ebdba901434f837687845d"
+  },
+  {
+   "sha": "ad96cab126e05bec334af209dc2146b3d3d56665",
+   "message": "art: 은빛 구미호 산타 표정 8종",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/ad96cab126e05bec334af209dc2146b3d3d56665"
+  },
+  {
+   "sha": "f260ac215e20cbf0c87a4bae0c312275fac470c7",
+   "message": "art: 은빛 구미호 산타 원피스 — 비율 조정·힐 버전",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/f260ac215e20cbf0c87a4bae0c312275fac470c7"
+  },
+  {
+   "sha": "89881677b2a3e463488fc3319d77630e4e0c9f89",
+   "message": "art: 은빛 구미호 산타 미니 원피스 일러",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/89881677b2a3e463488fc3319d77630e4e0c9f89"
+  },
+  {
+   "sha": "f0880facaaaeae15e80aefddb4364f6e7cec0dc6",
+   "message": "art: 은빛 구미호 산타 복장 일러",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/f0880facaaaeae15e80aefddb4364f6e7cec0dc6"
+  },
+  {
+   "sha": "c714a4ed04d4adf235dc16435dfd297c121debca",
+   "message": "art: 은빛 구미호 원본 보관 + 크리스마스 일러",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/c714a4ed04d4adf235dc16435dfd297c121debca"
+  },
+  {
+   "sha": "61f843088bc44e4a30f4c869fbd1834f00bb5855",
+   "message": "feat: 차원의 겨울 — 12~2월엔 사냥터·외곽 길·경계 마을이 눈에 덮임(지붕·성벽·바위·나뭇가지), 눈 더미·내리는 눈·발자국, 다니는 길은 바닥이 드러남, 여관 안은 그대로",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/61f843088bc44e4a30f4c869fbd1834f00bb5855"
+  },
+  {
+   "sha": "60585bde84f33b69d20178b5fbc0a83218395bc0",
+   "message": "feat: 작은은빛소녀 E 「건너뛰기」 — 누른 방향으로 6m 순간이동(벽·건물은 못 넘음, 대기 6초), 도착 둘레 2.5m 몬스터가 서리 꼬리에 0.5초 움찔(공격 끊김), Q·W·E 잔상이 같은 차원 사람에게도",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/60585bde84f33b69d20178b5fbc0a83218395bc0"
+  },
+  {
+   "sha": "ee3226e07aad5f04ee7c4d9b1f0d8ed69a6f50d2",
+   "message": "test: 「접힌 틈」 막·환영이 같은 차원 사람(몬스터 계산 담당)에게 전해지는지 확인",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/ee3226e07aad5f04ee7c4d9b1f0d8ed69a6f50d2"
+  },
+  {
+   "sha": "dc580883430092a10049276fc4b685c615542c93",
+   "message": "feat: 작은은빛소녀 W 「접힌 틈」 — 0.6초 동안 앞 120° 공격을 흘리고 옆으로 비켜섬(대기 8초), 있던 자리에 서리의 환영 소녀가 3초 남아 몬스터가 그쪽을 침, 흘리면 Q 대기 절반, 기술 칸마다 대",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/dc580883430092a10049276fc4b685c615542c93"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "review_date": "2026-12-14",
+ "repo": "dudnjs123456-blip/introduce",
+ "title": "Together 프로젝트 슬라이드에 새 기능 4건 반영",
+ "summary": "ONE(IRON FIST) 프로젝트 소개 슬라이드에 방어 기술 「접힌 틈」, 이동 기술 「건너뛰기」, 눈 덮인 겨울 차원, 초상화 묶음 설명을 추가했습니다. 변경은 src/App.js 의 설명 문자열과 이미지 1장에 한정된 작은 수정이며, 잘못된 설명(홀림 표식 공유)을 사실에 맞게 삭제한 점이 돋보입니다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "가독성",
+   "file": "src/App.js",
+   "title": "사실과 다른 기능 설명을 바로 삭제",
+   "code": "",
+   "comment": "「홀림 표식 공유」 설명이 실제 동작과 달라 삭제했습니다. 포트폴리오 문구를 코드와 맞추는 습관이 신뢰도를 높입니다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "info",
+   "category": "구조",
+   "file": "src/App.js",
+   "title": "슬라이드 데이터가 컴포넌트 파일에 문자열로 직접 들어 있음",
+   "code": "",
+   "comment": "기능이 늘수록 App.js 한 파일에 긴 설명 문자열과 이미지 경로가 쌓입니다. 프로젝트 데이터를 별도 파일(JSON/JS)로 분리하면 매일 갱신하는 작업이 더 안전해집니다.",
+   "suggestion": "src/data/projects.js 로 분리를 고려하세요."
+  },
+  {
+   "severity": "warning",
+   "category": "성능",
+   "file": "public/ironfist-village-winter.jpg",
+   "title": "추가된 슬라이드 이미지가 약 270KB",
+   "code": "",
+   "comment": "원본 jpg 가 270KB 로 슬라이드마다 쌓이면 첫 로딩에 영향이 있습니다. lazy 로딩이나 webp 변환을 확인해 보세요.",
+   "suggestion": "loading=\"lazy\" 및 webp 사용."
+  }
+ ],
+ "commits": [
+  {
+   "sha": "086a612c72bade34956d62183053268508a0a941",
+   "message": "Together: 초상화 묶음(기본1·산타1) 설명 추가",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/086a612c72bade34956d62183053268508a0a941"
+  },
+  {
+   "sha": "237abc68f5c504df7ada35f85b8fbcaf952a4f5e",
+   "message": "Together: 눈 덮인 겨울의 차원 슬라이드 추가",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/237abc68f5c504df7ada35f85b8fbcaf952a4f5e"
+  },
+  {
+   "sha": "6032ff4023aabe2df020002daca6483630d23c86",
+   "message": "Together: 사냥터 슬라이드에 이동 기술 「건너뛰기」 추가",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/6032ff4023aabe2df020002daca6483630d23c86"
+  },
+  {
+   "sha": "51737d06900c8fac596506b29c93f4a0891fe221",
+   "message": "Together: 사냥터 슬라이드에 방어 기술 「접힌 틈」(흘리기 + 환영) 추가, 홀림 표식 공유 설명은 사실과 달라 삭제",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/51737d06900c8fac596506b29c93f4a0891fe221"
+  }
+ ]
+}
