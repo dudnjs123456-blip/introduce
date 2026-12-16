@@ -1,0 +1,81 @@
+/* 데모 영상: 카드 썸네일 자리와 상세 슬라이드에서 쓴다 */
+.demo-video {
+  display: block;
+  width: 100%;
+  background: #0b0b16;
+}
+
+/* 카드: 기존 썸네일과 같은 16:10 자리 */
+.project-card .demo-video-card {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center top;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 세로 화면(휴대폰 게임)은 카드에서 잘리지 않게 가운데에 세워 둔다 */
+.project-card .demo-video-card.demo-video-portrait {
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 30%, #2a2116, #0e0b08 70%);
+}
+
+/* 영상이 있는 카드: 썸네일 위에 "움직이는 화면" 표시 */
+.project-media {
+  position: relative;
+}
+.project-media-badge {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.project-card:hover .project-media-badge {
+  opacity: 0;
+}
+
+/* 상세 슬라이드 */
+.demo-video-slide {
+  width: 100%;
+  max-width: 760px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-dark);
+  margin: var(--spacing-md) auto var(--spacing-lg);
+}
+.demo-video-slide.demo-video-portrait {
+  width: auto;
+  max-width: 100%;
+  height: min(60vh, 560px);
+  aspect-ratio: 390 / 844;
+  object-fit: contain;
+}
+.slide-video-caption {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  opacity: 0.75;
+  margin-top: calc(-1 * var(--spacing-md));
+  margin-bottom: var(--spacing-md);
+}
+
+@media (max-width: 600px) {
+  .demo-video-slide.demo-video-portrait {
+    height: min(52vh, 480px);
+  }
+}
+
+/* 첫 장에 영상이 있으면 부제목 아래 여백을 줄이고 영상이 한 화면에 들어오게 */
+.slide.slide-title-page:has(.demo-video) p.slide-subtitle {
+  margin-bottom: var(--spacing-sm);
+}
+.slide-title-page .demo-video-slide:not(.demo-video-portrait) {
+  max-height: 46vh;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}

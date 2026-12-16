@@ -5,7 +5,10 @@ import StatsCard from './components/StatsCard';
 import NightSky from './components/NightSky';
 import Runner from './components/Runner';
 import CodeReview from './components/CodeReview';
+import ProjectCard from './components/ProjectCard';
+import DemoVideo from './components/DemoVideo';
 import { droneBusinessPlanSlides } from './data/droneBusinessPlan';
+import { DEMO_VIDEOS } from './data/demos';
 
 // 드론 프로젝트: 개발 슬라이드 12장 뒤에 사업계획 슬라이드를 넣고, 기술 스택·링크는 맨 뒤에 둔다
 const DRONE_PLAN_SLIDES = droneBusinessPlanSlides(13);
@@ -95,9 +98,10 @@ const PlaySlide = ({ slide }) => {
 // 프로젝트 상세 모달: 기본 정보 ↔ 슬라이드 보기. Esc 키나 바깥 클릭으로 닫힌다.
 const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
   const project = projects.find(p => p.id === selectedProjectId);
-  
-  const [currentView, setCurrentView] = useState('simple'); 
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0); 
+  const demo = project ? DEMO_VIDEOS[project.id] : null;
+
+  const [currentView, setCurrentView] = useState('simple');
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
   useEffect(() => {
     setCurrentView('simple');
@@ -199,13 +203,21 @@ const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
     <div className="slide slide-title-page">
       <h2 className="slide-main-title">{currentSlide.title}</h2>
       <p className="slide-subtitle">{currentSlide.subtitle}</p>
+      {demo && (
+        <>
+          <DemoVideo key={demo.id} demo={demo} mode="slide" alt={`${project.name} 데모: ${demo.label}`} />
+          <p className="slide-video-caption">{demo.label}</p>
+        </>
+      )}
     </div>
 )}
       {currentSlide.type === 'image_text' && (
                 <div className="slide slide-image-text">
                   <h3 className="slide-title-sm">{currentSlide.title}</h3>
                   
-                  {Array.isArray(currentSlide.images) && currentSlide.images.length > 0 ? (
+                  {currentSlide.video && DEMO_VIDEOS[currentSlide.video] ? (
+                    <DemoVideo key={currentSlide.video} demo={DEMO_VIDEOS[currentSlide.video]} mode="slide" alt={DEMO_VIDEOS[currentSlide.video].label} />
+                  ) : Array.isArray(currentSlide.images) && currentSlide.images.length > 0 ? (
                     <div className="multi-image-container">
                       {currentSlide.images.map((imgSrc, index) => (
                         <img 
@@ -373,7 +385,7 @@ useEffect(() => {
         { type: 'text', title: '3. 기획 문서', content: '개발 전에 기획 문서를 직접 작성해 AI에게 전달했습니다.\n• 목표: 가게 → 옥상 도크 → 비행 → 단지 스테이션 → 문 앞 인계까지 구간별 배송 시간 측정\n• 설계 원칙: 시뮬레이션 로직과 화면을 완전히 분리하고 SimEngine 인터페이스를 두어 나중에 PX4 SITL·Gazebo로 교체 가능하게, 50ms 고정 간격 + 1·5·20배속, 모든 수치는 config.ts 한 곳에서 관리, 단위는 미터·초\n• 기본 수치: 순항 40km/h, 가속도 2m/s², 상승·하강 3m/s, 순항 고도 60m·최대 150m(국내 고도 제한), 비행 20분, 평균 풍속 10m/s·돌풍 15m/s 이상이면 운항 중단\n• 마일스톤 M1~M6과, 하지 않을 것(실제 드론 연동·지도 API·로그인·서버 DB)\n• 진행 규칙: 폴더 구조와 핵심 타입을 먼저 제안받아 승인, 마일스톤마다 실행 방법과 결과를 보고받고 확인한 뒤 다음 단계로' },
         { type: 'text', title: '4. 개발 절차', content: '기획 문서의 마일스톤을 하나씩 구현하고, 직접 실행해 본 뒤 다음 단계로 넘어갔습니다.\n• 11/23 설계 합의(폴더 구조·핵심 타입) → M1 3D 단지 → M2 드론 1대 비행 → M3 3D A* 경로 탐색\n• 11/24 M4 드론 16대 동시 운항과 시간-공간 예약, 돌발 상황 6종과 1인칭 시점, 가게 조리·운반 과정\n• 11/25 "넣어도 반응이 없다"는 피드백에 원클릭 시나리오 추가, M5 바람·날씨와 자유 비행 카메라\n• 11/27 M6 스테이션 배송원 대기열·대시보드, M7 가게 전속 + 공유 드론 "드론 스루"\n• 11/30 M8 발코니 도크 직배송, 바람 기준을 넘으면 스테이션으로 전환' },
         { type: 'text', title: '5. 경로 탐색과 충돌 회피', content: '공중을 5m × 5m × 10m 칸으로 나눈 3D 격자(약 17만 칸) 위에서 A*로 경로를 찾습니다. 비용은 거리 대신 비행 시간으로 계산해, 위로 넘어갈지 옆으로 돌아갈지를 드론 성능에 맞게 고릅니다. 찾은 경로는 직선으로 이어도 되는 점들을 건너뛰어 웨이포인트를 줄였습니다.\n여러 대가 동시에 날 때는 하늘을 15m 칸 × 1초 단위로 나눈 예약 표를 씁니다. 출발 전에 비행 전체를 미리 계산해 칸을 예약하고, 겹치면 출발을 5초씩 늦추거나 다른 고도(가는 길 60·120m, 오는 길 90m)나 다른 패드를 고릅니다.\n미리 계산한 비행과 실제 비행이 똑같도록 엔진과 예측이 같은 비행 함수를 쓰게 만들었고, 그 결과 바람이 없을 때는 피크 운항에서도 이격 위반 0건, 최소 거리 25m를 유지했습니다.' },
-        { type: 'image_text', title: '6. 실제 화면: 돌발 상황 대응', image: '/drone-hazard.jpg', imageClassName: 'eywa-screen-image', content: '원클릭 시나리오 "지도에 없는 크레인"을 실행한 장면입니다. 드론이 순항에 들어가면 170m 앞에 지도에 없는 110m 타워크레인(노란 기둥)이 나타나고, 카메라가 그 드론을 따라갑니다. 관제 시스템은 크레인을 모르기 때문에 드론 센서 거리에 들어와야 알아챕니다. 대응 정책을 바꿔 다시 실행하면 안전 여부·대응 횟수·배송 성공·소요 시간이 결과 카드로 비교됩니다.' },
+        { type: 'image_text', title: '6. 실제 화면: 돌발 상황 대응', video: 'drone-crane', image: '/drone-hazard.jpg', imageClassName: 'eywa-screen-image', content: '원클릭 시나리오 "지도에 없는 크레인"을 실행한 장면입니다. 드론이 순항에 들어가면 170m 앞에 지도에 없는 110m 타워크레인(노란 기둥)이 나타나고, 카메라가 그 드론을 따라갑니다. 관제 시스템은 크레인을 모르기 때문에 드론 센서 거리에 들어와야 알아챕니다. 대응 정책을 바꿔 다시 실행하면 안전 여부·대응 횟수·배송 성공·소요 시간이 결과 카드로 비교됩니다.' },
         { type: 'image_text', title: '7. 돌발 상황 6종과 1인칭 시점', image: '/drone-fpv.jpg', imageClassName: 'eywa-screen-image', content: '임시 비행금지구역, 지도에 없는 장애물, 비협조 비행체(ADS-B 신호 유무), 배터리 급감, 통신 두절, 스테이션 폐쇄를 즉시 또는 원하는 시각에 넣을 수 있습니다. 종류마다 재경로·복귀·공중 대기·고도 회피·비상착륙·다른 스테이션으로 전환 같은 대응 정책을 고를 수 있고, "관제가 알려 주는 정보는 통신이 있어야 받고, 센서는 탐지 거리 안에서만 본다"는 차이도 넣었습니다. 테스트로 "정면에서 다가오는 비행체는 멈추기만 해서는 못 피한다", "센서 거리가 너무 짧으면 충돌한다" 같은 결과를 확인했습니다. 화면은 드론 1인칭 시점으로, 고도·속도·방위·배터리와 주변 위협이 표시됩니다.' },
         { type: 'text', title: '8. 가게에서 도크까지', content: '배송 시간에서 비행보다 긴 경우가 많은 앞단도 재현했습니다.\n가게마다 조리 시간과 동시에 조리할 수 있는 수가 다르고(치킨 12~18분·10개, 카페 2~5분·3개 등), 포장 인원이 정해져 있습니다.\n포장된 음식은 직원이 가게 앞 → 엘리베이터 → 옥상 도크 선반으로 여러 개씩 들고 옮기고, 선반에 도착한 주문만 드론이 배정받아 패드에서 20초 동안 싣고 이륙합니다.\n주문마다 주방 대기·조리·포장·운반 대기·운반·드론 대기·적재 시각이 남아 구간별 평균을 막대로 보여 주고, 직원 따라가기 카메라로 도크까지 걸어가는 장면을 가까이 볼 수 있습니다.' },
         { type: 'image_text', title: '9. 실제 화면: 바람과 날씨', image: '/drone-weather.jpg', imageClassName: 'eywa-screen-image', content: '북서풍 7m/s를 건 장면입니다. 바람은 고도가 높을수록 세지고(지상 10m 7m/s → 순항 고도 60m 10.4m/s), 무작위 돌풍과 드론마다 다른 난류, 높은 건물 뒤의 빌딩풍 구역(주황색)이 있습니다. 드론은 공기 기준으로 날기 때문에 맞바람이면 느려지고 옆바람은 비스듬히 날아 보정합니다. 오른쪽 "영향 한눈에"에서 배터리 소모 ×1.55, 추위로 줄어든 비행 가능 시간, 맞바람 감속, 경로 이탈, 센서 거리를 쉬운 말로 보여 주고, 운항 중단 기준을 넘으면 새 출발을 멈추고 포장된 주문을 라이더에게 넘깁니다.' },
@@ -749,70 +761,26 @@ useEffect(() => {
             프로젝트 카드를 누르면 상세 내용을 볼 수 있어요.
           </p>
           <div className="projects-grid projects-grid-featured">
-            {projectsData.filter(project => project.featured).map((project, i) => { const index = i + 0; return (
-              <div
+            {projectsData.filter(project => project.featured).map((project, i) => (
+              <ProjectCard
                 key={project.id}
-                className={`project-card content-item${project.featured ? ' project-card-featured' : ''}`}
+                project={project}
                 ref={el => contentRefs.current[currentRefIndex++] = el}
-                style={{ transitionDelay: `${1 + index * 0.1}s` }}
-                onClick={() => handleProjectClick(project.id)}
-              >
-                <img
-                  src={project.thumbnail}
-                  alt={project.name}
-                  className="project-thumbnail"
-                  loading="lazy"
-                  width="800"
-                  height="500"
-                />
-                {project.featured && <span className="project-featured-label">대표 프로젝트</span>}
-                <h3 className="project-title">{project.name}</h3>
-                {project.result && <p className="project-result">{project.result}</p>}
-                <p className="project-description">{project.description}</p>
-                <div className="project-tech-stack">
-                  {project.techStack.map(tech => <span key={tech}>{tech}</span>)}
-                </div>
-                {(project.github || project.demo) && (
-                  <div className="project-links">
-                    {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={event => event.stopPropagation()}>GitHub</a>}
-                    {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={event => event.stopPropagation()}>{project.cardDemoLabel || '플레이하기'}</a>}
-                  </div>
-                )}
-              </div>
-            ); })}
+                delay={1 + (i + 0) * 0.1}
+                onOpen={handleProjectClick}
+              />
+            ))}
           </div>
           <div className="projects-grid projects-grid-rest">
-            {projectsData.filter(project => !project.featured).map((project, i) => { const index = i + 3; return (
-              <div
+            {projectsData.filter(project => !project.featured).map((project, i) => (
+              <ProjectCard
                 key={project.id}
-                className={`project-card content-item${project.featured ? ' project-card-featured' : ''}`}
+                project={project}
                 ref={el => contentRefs.current[currentRefIndex++] = el}
-                style={{ transitionDelay: `${1 + index * 0.1}s` }}
-                onClick={() => handleProjectClick(project.id)}
-              >
-                <img
-                  src={project.thumbnail}
-                  alt={project.name}
-                  className="project-thumbnail"
-                  loading="lazy"
-                  width="800"
-                  height="500"
-                />
-                {project.featured && <span className="project-featured-label">대표 프로젝트</span>}
-                <h3 className="project-title">{project.name}</h3>
-                {project.result && <p className="project-result">{project.result}</p>}
-                <p className="project-description">{project.description}</p>
-                <div className="project-tech-stack">
-                  {project.techStack.map(tech => <span key={tech}>{tech}</span>)}
-                </div>
-                {(project.github || project.demo) && (
-                  <div className="project-links">
-                    {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={event => event.stopPropagation()}>GitHub</a>}
-                    {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={event => event.stopPropagation()}>{project.cardDemoLabel || '플레이하기'}</a>}
-                  </div>
-                )}
-              </div>
-            ); })}
+                delay={1 + (i + 3) * 0.1}
+                onOpen={handleProjectClick}
+              />
+            ))}
           </div>
         </div>
       </section>
