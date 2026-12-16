@@ -1,0 +1,31 @@
+{
+ "review_date": "2026-12-16",
+ "repo": "dudnjs123456-blip/ONE",
+ "title": "산타1 표정 3종 다시 그림 — 감탄·분노·깜짝",
+ "summary": "작은은발소녀 산타1 의상의 감탄(awe)·분노(rage)·깜짝(startled) 표정 이미지를 장갑 없이, 비녀 하나만 달린 모습으로 다시 그려 원본 PNG, 생성 프롬프트(txt), 웹용 bust webp 를 함께 갱신했다. 코드 변경 없이 에셋만 바뀐 커밋 1개라 로직 리뷰 대상은 없다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": "expressions/awe.txt",
+   "title": "원본 PNG 와 생성 프롬프트(txt), 게임용 webp 를 함께 갱신",
+   "comment": "표정 하나가 바뀔 때 원본(1.3MB 안팎), 프롬프트 기록, bust-*.webp(약 30KB)가 같은 커밋에 들어가 어떤 지시로 그렸는지 추적이 된다. 게임에는 용량이 작은 webp 만 쓰이는 구조도 적절하다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "info",
+   "category": "에셋",
+   "file": "portraits/smallSilverGirl/santa1/bust-rage.webp",
+   "title": "분노 표정만 파일 크기가 약 5% 늘었다",
+   "comment": "33,856 → 35,720 바이트로 세 파일 중 가장 크게 변했지만 여전히 36KB 이하라 로딩에 영향은 없다. 바이너리 diff 라 이미지 내용 자체는 확인하지 못했다.",
+   "suggestion": ""
+  }
+ ],
+ "commits": [
+  {
+   "sha": "348acc0382814fc79fa9c426f343368e98bad405",
+   "message": "산타1: 감탄·분노·깜짝 다시 그림 (장갑 없이, 비녀 하나만)",
+   "url": "https://github.com/dudnjs123456-blip/ONE/commit/348acc0382814fc79fa9c426f343368e98bad405"
+  }
+ ]
+}

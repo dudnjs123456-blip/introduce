@@ -1,0 +1,117 @@
+{
+ "review_date": "2026-12-16",
+ "repo": "dudnjs123456-blip/introduce",
+ "title": "포트폴리오 케이스 스터디형 리디자인 — 핵심 코드 슬라이드와 데모 영상, AI 활용 섹션 추가",
+ "summary": "App.js 한 파일에 몰려 있던 1000줄 넘는 화면을 projects/highlights 데이터와 ProjectDetailModal로 나누고, 어두운 첫 화면·Pretendard 글꼴·대표 프로젝트 색 카드로 케이스 스터디 형태로 다시 만들었다. 프로젝트마다 커밋 SHA로 고정된 핵심 코드 링크·미리보기, Playwright로 녹화한 데모 영상, 'AI를 이렇게 씁니다' 섹션이 새로 붙었다. 주장마다 근거 링크를 다는 방향이 일관되고 코드 구조도 눈에 띄게 나아졌다. 다만 비동기 로딩 실패 처리와 외부 의존 스크립트는 보완 여지가 있다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "구조",
+   "file": "scripts/build-code-highlights.mjs:97",
+   "title": "줄 번호가 어긋난 링크를 빌드 단계에서 막는 expect 검증",
+   "code": "for (const e of it.expect) if (!linked.includes(e)) throw new Error(`${it.file}#L${it.link[0]}-L${it.link[1]} 에 \"${e}\" 가 없습니다`);",
+   "comment": "각 항목이 링크 범위 안에 있어야 할 문자열을 선언하고, 없으면 생성이 실패한다. 링크는 main 이 아니라 커밋 SHA 에 고정되어 있어 줄이 밀려 엉뚱한 코드를 가리키는 일을 이중으로 막는다. 포트폴리오의 신뢰를 지키는 좋은 장치다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "good",
+   "category": "성능",
+   "file": "src/components/CodeSlide.js:6",
+   "title": "코드 미리보기 데이터를 슬라이드를 열 때만 동적 import",
+   "code": "import('../data/codeHighlights').then((m) => alive && setItems(m.CODE_HIGHLIGHTS[projectId] ?? []));",
+   "comment": "200줄 넘는 코드 데이터를 첫 번들에서 빼고, 어느 프로젝트에 코드가 있는지만 담긴 작은 index 파일을 따로 둬 첫 화면을 가볍게 했다. alive 플래그로 언마운트 뒤 setState 도 막았다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "warning",
+   "category": "예외 처리",
+   "file": "src/components/CodeSlide.js:6",
+   "title": "동적 import 실패 시 '불러오는 중…'에서 멈춘다",
+   "code": "import('../data/codeHighlights').then((m) => alive && setItems(...));",
+   "comment": "배포 직후 청크 해시가 바뀌거나 네트워크가 끊겨 import 가 reject 되면 catch 가 없어 items 가 null 인 채 로딩 문구만 계속 보인다. (코드로 확인한 가능성이며 실제 재현은 하지 않았다.)",
+   "suggestion": ".catch(() => alive && setItems([])) 로 빈 목록을 두거나 '불러오지 못했습니다' 안내와 재시도 버튼을 보여 준다."
+  },
+  {
+   "severity": "warning",
+   "category": "유지보수",
+   "file": "scripts/record-demos/lib.mjs:8",
+   "title": "녹화 스크립트가 특정 PC(Edge, d3d11 GPU) 환경에 묶여 있다",
+   "code": "channel: 'msedge', headless: true,\nargs: ... ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu']",
+   "comment": "주석에 이 PC의 프레임 수 측정(44.7fps vs 1.7fps)까지 남긴 점은 좋지만, GPU 없는 환경에서는 영상이 끊긴다. 또 녹화 대상이 배포 사이트라 사이트 UI 가 바뀌면 스크립트의 셀렉터가 조용히 어긋나 영상 내용이 달라질 수 있다.",
+   "suggestion": "녹화 직후 핵심 KPI(readKpi)가 기대 범위인지 검증하고 아니면 실패하도록 하면 낡은 영상이 올라가는 일을 줄일 수 있다."
+  },
+  {
+   "severity": "info",
+   "category": "가독성",
+   "file": "src/data/projects.js",
+   "title": "App.js 에서 데이터와 모달을 분리한 구조",
+   "comment": "93bee81 에서 App.js 가 약 1000줄 줄고 projects.js·highlights.js·ProjectDetailModal.js 로 나뉘었다. 이후 커밋(Together 슬라이드 500자 제한 점검용 scripts/check-slides.js 등)이 데이터만 고치면 되는 구조가 됐다. 다만 일부 슬라이드 본문은 여전히 App.js 에 남아 있어(be246f7, 81756b9 의 수정 위치) 데이터 파일로 더 옮길 여지가 있다.",
+   "suggestion": "Together 슬라이드 본문도 projects.js 계열 데이터로 옮겨 내용 수정이 UI 코드와 섞이지 않게 한다."
+  },
+  {
+   "severity": "info",
+   "category": "접근성",
+   "file": "src/components/CodeSlide.js:30",
+   "title": "코드 미리보기 pre 에 tabIndex 와 aria-label 을 준 점",
+   "comment": "스크롤되는 pre 를 키보드로 접근할 수 있고 줄 번호는 aria-hidden 으로 읽기에서 뺐다. 세심한 처리다. 다만 이 컴포넌트의 로딩 문구는 role/aria-live 가 없어 스크린리더에는 상태 변화가 전달되지 않는다.",
+   "suggestion": ""
+  }
+ ],
+ "commits": [
+  {
+   "sha": "ba7c2127e2b4d909fbacc3be1e4687dfb994a072",
+   "message": "리디자인 A안: 어두운 첫 화면에 사진 · 소개 올리기, 대표 프로젝트를 색 카드로",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/ba7c2127e2b4d909fbacc3be1e4687dfb994a072"
+  },
+  {
+   "sha": "d1590b855b3579c7231e04320c0e1c21682ae732",
+   "message": "리디자인 A안: 글꼴 Pretendard로 굵게, 첫 화면 강화",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/d1590b855b3579c7231e04320c0e1c21682ae732"
+  },
+  {
+   "sha": "cb3329134c5e208adb791b84395c251be56e7928",
+   "message": "'AI를 이렇게 씁니다' 섹션 — 기획 문서 원문, 피드백→요구사항, 검증 숫자, 버린 결과를 근거 링크와 함께",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/cb3329134c5e208adb791b84395c251be56e7928"
+  },
+  {
+   "sha": "05ab8f2e79f354f7bef23bff8c522c16c28372a0",
+   "message": "핵심 코드 슬라이드 — 드론·법령·용의자·Together 파일별 링크 3개, 커밋 SHA 고정 + 한 줄 이유 + 코드 미리보기",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/05ab8f2e79f354f7bef23bff8c522c16c28372a0"
+  },
+  {
+   "sha": "cb7e72cfc21ef0d2ab8a20e63befc24c47b1bccc",
+   "message": "프로젝트 카드·상세 첫 슬라이드에 데모 영상 — 드론·법령 진단·용의자, 드론 돌발 상황 슬라이드는 크레인 회피 영상",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/cb7e72cfc21ef0d2ab8a20e63befc24c47b1bccc"
+  },
+  {
+   "sha": "dfcd03f086688dc05f0c4605291f349db9ac18dd",
+   "message": "데모 영상 녹화 스크립트 — 배포 사이트를 Playwright(Edge)로 조작하며 녹화, ffmpeg로 MP4·WebM·포스터 변환",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/dfcd03f086688dc05f0c4605291f349db9ac18dd"
+  },
+  {
+   "sha": "93bee810065e1b4cd37a97219da518d82c1aa98d",
+   "message": "리디자인 A안: 차분한 케이스 스터디형 레이아웃",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/93bee810065e1b4cd37a97219da518d82c1aa98d"
+  },
+  {
+   "sha": "b2cfe26062780ebd8e930d47ef236adf537eedd7",
+   "message": "프로젝트 카드 순서와 구성 — 드론·법령·용의자를 대표 카드로 · 결과 숫자 한 줄 · 썸네일 16:10 통일 · 유튜브 카드 제거",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/b2cfe26062780ebd8e930d47ef236adf537eedd7"
+  },
+  {
+   "sha": "2b1b0037720757e90a0bb5320a73774b9be94f32",
+   "message": "소개 문구 교체 — hero 한 줄 · 핵심 숫자 배지 · About 근거 3개 · 기술 스택(쓴 프로젝트 표시)",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/2b1b0037720757e90a0bb5320a73774b9be94f32"
+  },
+  {
+   "sha": "81756b9ae2658eddef9105e71d5ff01c9b0a44ca",
+   "message": "Together: 슬라이드 정리 — 한 장 500자 안 · 무엇을/어려웠던 점/해결/결과 틀 · 번호 1~20 다시 매김 · 상세 개요 3문단",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/81756b9ae2658eddef9105e71d5ff01c9b0a44ca"
+  },
+  {
+   "sha": "be246f7cb42b7ad6862f38a576809a15ae01beff",
+   "message": "Together: 내용 오류 수정 (1장 흐름 · 작은은발소녀 · 대사 줄 수 · 코드 줄 수)",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/be246f7cb42b7ad6862f38a576809a15ae01beff"
+  }
+ ]
+}
