@@ -8,6 +8,7 @@ import CodeReview from './components/CodeReview';
 import ProjectCard from './components/ProjectCard';
 import DemoVideo from './components/DemoVideo';
 import CodeSlide from './components/CodeSlide';
+import AiWorkflow from './components/AiWorkflow';
 import { droneBusinessPlanSlides } from './data/droneBusinessPlan';
 import { DEMO_VIDEOS } from './data/demos';
 import { CODE_PROJECTS } from './data/codeHighlightsIndex';
@@ -643,6 +644,7 @@ useEffect(() => {
               <li><a href="#hero">Home</a></li>
               <li><a href="#about-skills">About & Skills</a></li>
               <li><a href="#projects">Projects</a></li>
+              <li><a href="#ai-workflow">AI 협업</a></li>
               <li><a href="#code-review">Code Review</a></li>
               <li><a href="#contact">Contact</a></li>
             </ul>
@@ -812,6 +814,9 @@ useEffect(() => {
           </div>
         </div>
       </section>
+
+      {/* ======================= AI를 이렇게 씁니다 (기획 문서 → AI 구현 → 직접 확인) ======================= */}
+      <AiWorkflow />
 
       {/* ======================= 코드 리뷰 (매일 밤 Claude 가 그날 커밋을 리뷰해 Supabase 에 올린 글) ======================= */}
       <section id="code-review" className="section-code-review">
