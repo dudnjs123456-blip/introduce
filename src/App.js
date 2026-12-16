@@ -67,21 +67,41 @@ function App() {
       </header>
 
       <main>
-        <section id="top" className="rd-hero rd-wrap">
-          <p className="rd-eyebrow">FRONTEND · AI-ASSISTED DEVELOPMENT</p>
-          <h1 className="rd-hero-title">AI와 협업해 기획부터 배포까지<br />혼자 끝내고, 결과는 숫자로 검증합니다.</h1>
-          <p className="rd-hero-lead">프론트엔드 개발자 윤여원입니다. 무엇을 만들지 문서로 먼저 정하고, AI가 만든 결과를 직접 실행하고 측정해서 다음 단계를 결정합니다.</p>
-          <div className="rd-stats">
-            {heroStats.map((s) => (
-              <div key={s.label} className="rd-stat">
-                <div className="rd-stat-value">{s.value}</div>
-                <div className="rd-stat-label">{s.label}</div>
+        <section id="top" className="rd-hero">
+          <div className="rd-wrap rd-hero-grid">
+            <div className="rd-hero-text">
+              <p className="rd-hero-badge"><span className="rd-dot" aria-hidden="true" />프론트엔드 개발자 윤여원</p>
+              <h1 className="rd-hero-title">기획부터 배포까지,<br />AI와 끝까지 만들고<br /><span className="rd-mark">숫자로 검증</span>합니다.</h1>
+              <p className="rd-hero-lead">무엇을 만들지 문서로 먼저 정하고, AI가 만든 결과를 직접 실행하고 측정해서 다음 단계를 결정합니다. 지금 바로 써 볼 수 있는 서비스 4개를 혼자 만들어 배포했습니다.</p>
+              <div className="rd-cta">
+                <a href="#work" className="rd-btn is-dark">대표 프로젝트 보기 <span aria-hidden="true">→</span></a>
+                <a href={`mailto:${EMAIL}`} className="rd-btn">연락하기</a>
               </div>
-            ))}
+            </div>
+            <div className="rd-hero-visual" aria-hidden="true">
+              <figure className="rd-shot rd-shot-1">
+                <img src="/drone-ops.jpg" alt="" />
+                <figcaption>드론 16대 동시 운항</figcaption>
+              </figure>
+              <figure className="rd-shot rd-shot-2">
+                <img src="/ai-law-scan.jpg" alt="" />
+                <figcaption>법령 진단 7.5초</figcaption>
+              </figure>
+              <figure className="rd-shot rd-shot-3">
+                <img src="/suspect-play-4-search.jpg" alt="" />
+                <figcaption>AI 증인 추리 게임</figcaption>
+              </figure>
+            </div>
           </div>
-          <div className="rd-cta">
-            <a href="#work" className="rd-btn is-dark">대표 프로젝트 보기</a>
-            <a href={`mailto:${EMAIL}`} className="rd-btn">연락하기</a>
+          <div className="rd-wrap">
+            <div className="rd-stats">
+              {heroStats.map((s) => (
+                <div key={s.label} className="rd-stat">
+                  <div className="rd-stat-value">{s.value}</div>
+                  <div className="rd-stat-label">{s.label}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
