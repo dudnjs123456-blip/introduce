@@ -2030,3 +2030,13 @@ section {
 }
 .play-start:hover .play-start-icon { transform: scale(1.06); }
 .slide-play .project-detail-links { display: flex; justify-content: center; }
+
+/* 가로 화면 캡처용 갤러리 (Together 등): 휴대폰 비율 대신 16:10 */
+.gallery-wide .gallery-item {
+  flex: 0 0 260px;
+}
+.gallery-wide .gallery-item img {
+  width: 260px;
+  aspect-ratio: 16 / 10;
+  object-position: center;
+}
