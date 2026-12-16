@@ -11,6 +11,59 @@ import { droneBusinessPlanSlides } from './data/droneBusinessPlan';
 const DRONE_PLAN_SLIDES = droneBusinessPlanSlides(13);
 const DRONE_TAIL_NO = 13 + DRONE_PLAN_SLIDES.filter((s) => s.type !== 'title').length;
 
+// 첫 화면 핵심 숫자 (근거: 각 프로젝트 슬라이드 · 저장소)
+const HERO_BADGES = [
+  { value: '4개', label: '직접 배포한 서비스' },
+  { value: '이격 위반 0건', label: '드론 피크 운항 · 테스트 142개' },
+  { value: '50초 → 7.5초', label: '법령 코드 진단 시간' },
+  { value: '24 → 46건', label: '발코니 도크 30분 배송 완료' },
+];
+
+// 기술 스택: 기술마다 실제로 쓴 프로젝트를 함께 적는다
+const SKILL_GROUPS = [
+  {
+    title: 'Languages',
+    items: [
+      ['TypeScript', '드론 · 용의자 · Together · EYWA'],
+      ['JavaScript (ES6+)', '법령 진단 · 알바툰 · 포트폴리오'],
+      ['HTML · CSS', '모든 프로젝트'],
+    ],
+  },
+  {
+    title: 'Frontend',
+    items: [
+      ['React', '용의자 · 알바툰 · 포트폴리오'],
+      ['Next.js', '드론 · 법령 진단 · Together · EYWA'],
+      ['Three.js · React Three Fiber', 'Together · 드론'],
+      ['Tailwind CSS', '드론 · EYWA'],
+      ['zustand', '드론'],
+      ['Redux Toolkit · React Router', '알바툰'],
+    ],
+  },
+  {
+    title: 'Backend · Data · 실시간',
+    items: [
+      ['Node.js', '용의자 · 알바툰 · 법령 진단'],
+      ['Express', '용의자 · 알바툰'],
+      ['Socket.IO', '용의자 · 알바툰'],
+      ['Supabase · PostgreSQL', 'Together · EYWA'],
+      ['Supabase Realtime · WebRTC', 'Together'],
+      ['MySQL', '알바툰'],
+      ['Claude API', 'Together · 용의자'],
+    ],
+  },
+  {
+    title: 'Tools · 배포 · 테스트',
+    items: [
+      ['Claude Code (AI 협업 개발)', '모든 프로젝트'],
+      ['Vercel', '드론 · 법령 진단 · Together · 포트폴리오'],
+      ['Render', '용의자'],
+      ['Vitest', '드론'],
+      ['Git · GitHub', '모든 프로젝트'],
+    ],
+  },
+];
+
 // 발표형 슬라이드 스타일(큰 글씨, 화면 캡처 크기 고정)을 쓰는 프로젝트
 const PRESENTATION_PROJECTS = ['eywa', 'ironfist'];
 
@@ -253,7 +306,7 @@ function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(null); 
     const contentRefs = useRef([]);
-  let currentRefIndex = 9; // 첫 About 섹션에서 사용하는 0-8번 ref 다음 인덱스
+  let currentRefIndex = 10; // 첫 About 섹션에서 사용하는 0-9번 ref 다음 인덱스
 
 useEffect(() => {
     const observer = new IntersectionObserver(
@@ -585,7 +638,15 @@ useEffect(() => {
             ))}
           </p>
           <h2 className="hero-title"><span className="hero-title-intro">아이디어를 코드로 구현하는</span> <span className="highlight">프론트엔드 개발자</span> <span className="animated-name">윤여원</span>입니다!</h2>
-          <p className="hero-description">사용자 경험을 최우선으로 생각하며, 끊임없이 배우고 성장하는 개발자입니다.</p>
+          <p className="hero-description">AI와 협업해 기획부터 배포까지 혼자 끝내고, 결과를 숫자로 검증합니다.</p>
+          <ul className="hero-badges" aria-label="핵심 숫자">
+            {HERO_BADGES.map((badge) => (
+              <li key={badge.label} className="hero-badge">
+                <strong>{badge.value}</strong>
+                <span>{badge.label}</span>
+              </li>
+            ))}
+          </ul>
           <a href="#projects" className="btn-primary">내 프로젝트 보러가기</a>
           <div className="social-links">
             <a href="https://github.com/dudnjs123456-blip" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -600,7 +661,7 @@ useEffect(() => {
           ref={el => contentRefs.current[0] = el} // 첫 번째 요소
           style={{ transitionDelay: '0s' }} // delay를 0s로 시작
         >
-          나에 대해 & 나의 기술 스택
+          나에 대해 & 기술 스택
         </h2>
         
         <div className="about-me-content">
@@ -616,13 +677,13 @@ useEffect(() => {
           />
 
           <p className="about-intro-copy">
-            저는 사용자의 불편을 이해하기 쉬운 화면과 실제 동작하는 기능으로 바꾸는 프론트엔드 개발자입니다. JavaScript와 TypeScript를 바탕으로 <span className="highlight">React·Next.js 웹 애플리케이션</span>을 만들고, <span className="highlight">반응형 UI와 사용 흐름</span>을 세심하게 다듬습니다. 디자인과 영상 편집에도 관심이 있어 화면의 완성도와 전달 방식까지 함께 고민합니다.
+            저는 AI(Claude Code)와 협업해 기획 문서부터 화면·서버 구현, 테스트, 배포까지 혼자 끝내는 프론트엔드 개발자입니다. JavaScript와 TypeScript로 <span className="highlight">React·Next.js 웹 애플리케이션과 Three.js 웹 3D 화면</span>을 만들고, 화면이 실제 데이터 저장과 운영 흐름까지 이어지도록 Node.js 서버와 Supabase·PostgreSQL도 다룹니다.
           </p>
           <p className="about-intro-copy">
-            프론트엔드 구현에 그치지 않고 <span className="highlight">Node.js·Express 서버와 REST API 연동</span>, Supabase와 PostgreSQL·MySQL 데이터 흐름까지 다뤄 왔습니다. EYWA에서는 학부모의 셔틀 정보 확인과 변경이 <span className="highlight">실제 데이터 저장 및 운영 이력</span>으로 이어지도록 개선했고, Together에서는 Three.js 기반 브라우저 3D 게임과 실시간 기능을 구현하고 있습니다.
+            결과는 <span className="highlight">숫자로 확인</span>합니다. 드론 배송 3D 시뮬레이터에서는 테스트 142개와 바람 세기별 측정으로 피크 운항 이격 위반 0건을 확인했고, 강한 돌풍에서 기준을 못 지키는 한계도 그대로 정리했습니다. AI 법령 코드 진단에서는 단계별 시간을 재서 진단 시간을 50초에서 7.5초로 줄였고, 오늘 밤의 용의자에서는 두 사람이 실제로 끝까지 플레이하는 자동 테스트 47개 항목으로 비밀 정보가 새지 않는지 확인했습니다.
           </p>
           <p className="about-intro-copy">
-            <span className="highlight">요구사항을 작은 기능으로 나누고, 구현 결과를 직접 확인하며 끝까지 다듬는 과정</span>을 중요하게 생각합니다. AI와 협업할 때도 제안된 코드를 그대로 적용하기보다 동작과 사용자 경험을 검토한 뒤 반영합니다. 새로운 기술을 꾸준히 익히고 팀과 명확하게 소통하며, 안정적이고 실질적인 가치를 만드는 서비스를 개발하겠습니다.
+            AI가 만든 코드를 그대로 쓰지 않고, <span className="highlight">목표·원칙·범위를 먼저 문서로 정한 뒤 그 기준으로 결과를 판단</span>합니다. 여러 명이 함께 쓰는 학원 관리 시스템 EYWA 저장소에서는 학부모 셔틀 기능을 맡아, 화면에서 고른 변경이 DB 저장과 변경 이력까지 이어지도록 만들었습니다.
           </p>
           </div>
 
@@ -639,67 +700,37 @@ useEffect(() => {
                   <li><strong>직무:</strong> 프론트엔드 개발자</li>
                   <li><strong>경력:</strong> 인재원 학원 근무 (2026년 8월 ~ 현재)</li>
                   <li><strong>거주지:</strong> 대구광역시</li>
-                  <li><strong>관심 분야:</strong> 웹 개발, 웹 3D·게임, UX 디자인, 유튜브 콘텐츠 제작</li>
+                  <li><strong>관심 분야:</strong> 웹 개발, 웹 3D·게임, UX 디자인</li>
+                  <li><strong>기타 경험:</strong> 드라마 쇼츠 유튜브 채널 운영 (업스케일링으로 화질을 높여 최고 조회수 760만)</li>
               </ul>
           </div>
           
         </div>
 
         <div className="skills-content">
-          <h3 
+          <h3
             className="content-item"
-            ref={el => contentRefs.current[5] = el} // 여섯 번째 요소
-            style={{ transitionDelay: '0.5s' }} // 0.5초 뒤에 나타남
+            ref={el => contentRefs.current[5] = el}
+            style={{ transitionDelay: '0.5s' }}
           >
-            나의 기술 무기들
+            기술 스택
           </h3>
-          <div 
-            className="skill-category content-item"
-            ref={el => contentRefs.current[6] = el} // 일곱 번째 요소
-            style={{ transitionDelay: '0.6s' }} // 0.6초 뒤에 나타남
-          >
-            <h4>Languages</h4>
-            <ul className="skill-list">
-              <li>JavaScript (ES6+)</li>
-              <li>TypeScript</li>
-              <li>HTML5</li>
-              <li>CSS3 </li>
-            </ul>
-          </div>
-          <div 
-            className="skill-category content-item"
-            ref={el => contentRefs.current[7] = el} // 여덟 번째 요소
-            style={{ transitionDelay: '0.7s' }} // 0.7초 뒤에 나타남
-          >
-            <h4>Frontend (프론트엔드) & Backend & API</h4>
-            <ul className="skill-list">
-              <li>React (Hooks, Context API)</li>
-              <li>Next.js</li>
-              <li>Redux Toolkit (상태 관리)</li>
-              <li>React Router</li>
-              <li>Tailwind CSS</li>
-              <li>Three.js (웹 3D)</li>
-              <li>Node.js</li>
-              <li>Express (Node.js 프레임워크)</li>
-              <li>Socket.IO / Supabase Realtime (실시간 통신)</li>
-              <li>Supabase / PostgreSQL / MySQL</li>
-              <li>SQL</li>
-            </ul>
-          </div>
-          <div 
-            className="skill-category content-item"
-            ref={el => contentRefs.current[8] = el} // 아홉 번째 요소
-            style={{ transitionDelay: '0.8s' }} // 0.8초 뒤에 나타남
-          >
-            <h4>Tools & Others</h4>
-            <ul className="skill-list">
-              <li>Git / GitHub</li>
-              <li>VS Code</li>
-              <li>RESTful API</li>
-              <li>Vercel 배포</li>
-              <li>AI 협업 개발 (Claude Code, Claude API)</li>
-            </ul>
-          </div>
+          <p className="skills-note content-item is-visible">기술 옆 작은 글씨는 그 기술을 실제로 쓴 프로젝트입니다.</p>
+          {SKILL_GROUPS.map((group, i) => (
+            <div
+              key={group.title}
+              className="skill-category content-item"
+              ref={el => contentRefs.current[6 + i] = el}
+              style={{ transitionDelay: `${0.6 + i * 0.1}s` }}
+            >
+              <h4>{group.title}</h4>
+              <ul className="skill-list">
+                {group.items.map(([skill, where]) => (
+                  <li key={skill}>{skill}<small className="skill-where">{where}</small></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>
