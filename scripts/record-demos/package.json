@@ -1,0 +1,18 @@
+{
+  "name": "record-demos",
+  "private": true,
+  "description": "포트폴리오 데모 영상 녹화 (Playwright + 설치된 Edge + ffmpeg). 사이트 빌드와 무관.",
+  "type": "module",
+  "scripts": {
+    "drone": "node drone.mjs",
+    "drone-crane": "node drone-crane.mjs",
+    "ai-law": "node ai-law.mjs",
+    "suspect": "node suspect.mjs",
+    "ironfist": "node ironfist.mjs",
+    "encode": "node encode.mjs"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.49.0"
+  }
+}

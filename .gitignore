@@ -23,3 +23,7 @@ yarn-debug.log*
 yarn-error.log*
 .vercel
 .env*
+
+# 데모 녹화 도구 (scripts/record-demos)
+/scripts/record-demos/node_modules
+/scripts/record-demos/raw
