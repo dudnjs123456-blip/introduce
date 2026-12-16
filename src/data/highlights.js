@@ -13,6 +13,9 @@ export const featured = [
   {
     id: 'drone',
     tag: '3D 시뮬레이션',
+    tint: 'mint',
+    metric: '24→46건',
+    metricLabel: '같은 30분, 배송 완료 수',
     title: '드론 배송 3D 시뮬레이터',
     image: '/drone-ops.jpg',
     imageAlt: '드론 배송 시뮬레이터 운항 관제 화면',
@@ -25,6 +28,9 @@ export const featured = [
   {
     id: 'ai-law',
     tag: '정적 분석',
+    tint: 'blue',
+    metric: '50→7.5초',
+    metricLabel: '저장소 하나 진단 시간',
     title: 'AI 법령 코드 진단',
     image: '/ai-law-scan.jpg',
     imageAlt: 'AI 법령 코드 진단 결과 화면',
@@ -38,6 +44,9 @@ export const featured = [
   {
     id: 'suspect',
     tag: '실시간 멀티플레이',
+    tint: 'warm',
+    metric: '3~4명',
+    metricLabel: '휴대폰으로 바로 같이 플레이',
     title: '오늘 밤의 용의자',
     image: '/suspect-play-4-search.jpg',
     imageAlt: '오늘 밤의 용의자 휴대폰 수사 화면',

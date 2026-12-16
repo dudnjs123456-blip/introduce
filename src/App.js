@@ -16,7 +16,7 @@ function FeaturedProject({ item, index, onOpen }) {
   const project = byId(item.id);
   const reverse = index % 2 === 1;
   return (
-    <article className={`rd-feature${reverse ? ' is-reverse' : ''}`}>
+    <article className={`rd-feature is-${item.tint}${reverse ? ' is-reverse' : ''}`}>
       <button
         type="button"
         className={`rd-feature-media${item.phone ? ' is-phone' : ''}`}
@@ -26,8 +26,12 @@ function FeaturedProject({ item, index, onOpen }) {
         <img src={item.image} alt={item.imageAlt} loading="lazy" style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined} />
       </button>
       <div className="rd-feature-body">
-        <p className="rd-kicker">{String(index + 1).padStart(2, '0')} · {item.tag}</p>
+        <p className="rd-feature-no">{String(index + 1).padStart(2, '0')}<span>{item.tag}</span></p>
         <h3 className="rd-feature-title">{item.title}</h3>
+        <div className="rd-metric">
+          <div className="rd-metric-value">{item.metric}</div>
+          <div className="rd-metric-label">{item.metricLabel}</div>
+        </div>
         <dl className="rd-psr">
           <dt>문제</dt><dd>{item.problem}</dd>
           <dt>해결</dt><dd>{item.solution}</dd>
@@ -37,9 +41,9 @@ function FeaturedProject({ item, index, onOpen }) {
           {item.tags.map((t) => <span key={t}>{t}</span>)}
         </div>
         <div className="rd-links">
-          {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="is-accent">{item.demoLabel} →</a>}
-          {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">코드</a>}
-          <button type="button" onClick={() => onOpen(item.id)}>케이스 스터디</button>
+          {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="rd-btn is-dark is-sm">{item.demoLabel} <span aria-hidden="true">→</span></a>}
+          <button type="button" className="rd-btn is-sm" onClick={() => onOpen(item.id)}>케이스 스터디</button>
+          {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="rd-text-link">코드</a>}
         </div>
       </div>
     </article>
@@ -70,12 +74,18 @@ function App() {
         <section id="top" className="rd-hero">
           <div className="rd-wrap rd-hero-grid">
             <div className="rd-hero-text">
-              <p className="rd-hero-badge"><span className="rd-dot" aria-hidden="true" />프론트엔드 개발자 윤여원</p>
+              <div className="rd-hero-id">
+                <img src="/내사진.jpg" alt="윤여원 사진" className="rd-avatar" />
+                <div>
+                  <div className="rd-hero-name">윤여원 <span>프론트엔드 개발자</span></div>
+                  <div className="rd-hero-meta">대구 · 컴퓨터공학 전공 · React · Next.js · Node.js</div>
+                </div>
+              </div>
               <h1 className="rd-hero-title">기획부터 배포까지,<br />AI와 끝까지 만들고<br /><span className="rd-mark">숫자로 검증</span>합니다.</h1>
-              <p className="rd-hero-lead">무엇을 만들지 문서로 먼저 정하고, AI가 만든 결과를 직접 실행하고 측정해서 다음 단계를 결정합니다. 지금 바로 써 볼 수 있는 서비스 4개를 혼자 만들어 배포했습니다.</p>
+              <p className="rd-hero-lead">사용자의 불편을 이해하기 쉬운 화면과 실제로 동작하는 기능으로 바꿉니다. 무엇을 만들지 문서로 먼저 정하고, AI와 구현한 결과를 직접 실행하고 측정해서 다음 단계를 결정합니다.</p>
               <div className="rd-cta">
-                <a href="#work" className="rd-btn is-dark">대표 프로젝트 보기 <span aria-hidden="true">→</span></a>
-                <a href={`mailto:${EMAIL}`} className="rd-btn">연락하기</a>
+                <a href="#work" className="rd-btn is-light">대표 프로젝트 보기 <span aria-hidden="true">→</span></a>
+                <a href="#about" className="rd-btn is-outline">소개 더 보기</a>
               </div>
             </div>
             <div className="rd-hero-visual" aria-hidden="true">
@@ -170,7 +180,7 @@ function App() {
             <p className="rd-eyebrow">ABOUT</p>
             <h2 className="rd-h2">소개</h2>
             <div className="rd-about-copy">
-              <p>사용자의 불편을 이해하기 쉬운 화면과 실제 동작하는 기능으로 바꾸는 프론트엔드 개발자입니다. React · Next.js로 웹 애플리케이션을 만들고, Node.js 서버와 Supabase · MySQL 데이터 흐름까지 다룹니다.</p>
+              <p>React · Next.js로 웹 애플리케이션을 만들고, Node.js 서버와 Supabase · MySQL 데이터 흐름까지 다룹니다.</p>
               <p>실무에서는 EYWA 학원 관리 시스템의 학부모 셔틀 기능을 맡아, 화면에서 바꾼 내용이 실제 저장과 운영 이력으로 이어지게 했습니다. 개인 프로젝트로는 드론 16대가 날아다니는 3D 시뮬레이터, 코드를 읽어 법령 위반 가능성을 찾는 진단 서비스, 휴대폰 멀티플레이 추리 게임을 만들어 배포했습니다.</p>
               <p>요구사항을 작은 기능으로 나누고, 결과를 직접 실행하고 측정해서 다음 단계를 정합니다. 좋은 결과보다 어디서 한계가 오는지를 숫자로 보여 주는 것을 더 중요하게 생각합니다.</p>
               <p className="rd-about-extra">개발 밖에서는 드라마 쇼츠를 업스케일링해 올리는 <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">유튜브 채널</a>을 운영해 최고 조회수 760만을 기록했습니다.</p>
