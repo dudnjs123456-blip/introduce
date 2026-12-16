@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import DemoVideo from './DemoVideo';
 import { DEMO_VIDEOS } from '../data/demos';
+import { CODE_PROJECTS } from '../data/codeHighlightsIndex';
 
 /**
- * 프로젝트 카드. 영상이 있으면 썸네일 자리에 데모 영상(마우스를 올리거나 화면에 보이면 재생).
+ * 프로젝트 카드. 영상이 있으면 썸네일 자리에 데모 영상(마우스를 올리거나 화면에 보이면 재생),
+ * 핵심 코드가 있으면 GitHub 옆에 "코드 보기" 버튼.
  */
 const ProjectCard = React.forwardRef(function ProjectCard({ project, delay, onOpen }, ref) {
   const [hovering, setHovering] = useState(false);
   const demo = DEMO_VIDEOS[project.id];
+  const hasCode = CODE_PROJECTS.includes(project.id);
   const stop = (event) => event.stopPropagation();
 
   return (
@@ -37,6 +40,18 @@ const ProjectCard = React.forwardRef(function ProjectCard({ project, delay, onOp
       {(project.github || project.demo) && (
         <div className="project-links">
           {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>GitHub</a>}
+          {hasCode && (
+            <button
+              type="button"
+              className="btn-secondary btn-code"
+              onClick={(event) => {
+                stop(event);
+                onOpen(project.id, { slide: 'code' });
+              }}
+            >
+              코드 보기
+            </button>
+          )}
           {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>{project.cardDemoLabel || '플레이하기'}</a>}
         </div>
       )}

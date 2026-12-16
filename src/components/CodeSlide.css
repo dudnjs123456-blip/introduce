@@ -1,0 +1,125 @@
+/* 핵심 코드 슬라이드 */
+.slide.slide-code {
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+}
+.slide-code .slide-title-sm {
+  text-align: center;
+}
+.slide-code-intro {
+  font-size: 0.95rem;
+  color: var(--text-light);
+  opacity: 0.8;
+  text-align: center;
+  margin-bottom: var(--spacing-md);
+  word-break: keep-all;
+}
+.code-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-width: 0;
+}
+.code-highlight {
+  min-width: 0;
+  word-break: keep-all;
+}
+.code-highlight-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+.code-highlight-head strong {
+  color: #fff;
+  font-size: 1.05rem;
+}
+.code-highlight-link {
+  font-family: 'Consolas', 'D2Coding', ui-monospace, monospace;
+  font-size: 0.85rem;
+  color: #71c7ff;
+  overflow-wrap: anywhere;
+}
+.code-highlight-link span {
+  color: rgba(255, 255, 255, 0.55);
+}
+.code-highlight-why {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-light);
+}
+.code-preview {
+  margin: 0;
+  padding: 0.75rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  background: #0d0d1a;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-family: 'Consolas', 'D2Coding', ui-monospace, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #d8dcf0;
+  white-space: pre;
+  tab-size: 2;
+}
+.code-preview:focus-visible {
+  outline: 2px solid #71c7ff;
+}
+.code-line {
+  display: block;
+  padding-right: 1rem;
+}
+.code-ln {
+  display: inline-block;
+  width: 3.2em;
+  padding-right: 0.9em;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.3);
+  user-select: none;
+}
+.code-gap {
+  display: block;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* 카드의 "코드 보기" 버튼: GitHub 버튼과 같은 모양 */
+button.btn-secondary.btn-code {
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .code-preview {
+    font-size: 0.72rem;
+  }
+}
+
+/* 카드 버튼 3개(GitHub · 코드 보기 · 바로가기)가 좁은 카드에서도 한 줄 글자로 보이게 */
+.project-links {
+  flex-wrap: wrap;
+}
+.project-links .btn-secondary {
+  white-space: nowrap;
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+}
+
+/* 긴 코드 줄이 슬라이드 폭을 늘리지 않게: 가로 스크롤은 코드 블록 안에서만 */
+/* 슬라이드 상자(.slideshow-view 의 가운데 정렬 flex 자식)가 내용 폭만큼 늘어나지 않게 */
+.project-slide-viewer {
+  min-width: 0;
+  width: 100%;
+  max-width: min(850px, 100%);
+}
+.slide.slide-code,
+.slide.slide-code > *,
+.code-highlight > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

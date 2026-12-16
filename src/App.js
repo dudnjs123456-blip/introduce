@@ -7,8 +7,26 @@ import Runner from './components/Runner';
 import CodeReview from './components/CodeReview';
 import ProjectCard from './components/ProjectCard';
 import DemoVideo from './components/DemoVideo';
+import CodeSlide from './components/CodeSlide';
 import { droneBusinessPlanSlides } from './data/droneBusinessPlan';
 import { DEMO_VIDEOS } from './data/demos';
+import { CODE_PROJECTS } from './data/codeHighlightsIndex';
+
+// 핵심 코드가 있는 프로젝트는 마지막 "links" 슬라이드 앞에 "핵심 코드" 슬라이드를 끼우고 번호를 하나씩 민다
+function withCodeSlide(project) {
+  const linksAt = project.slides.findIndex((s) => s.type === 'links');
+  if (!CODE_PROJECTS.includes(project.id) || linksAt < 0) return project.slides;
+  const links = project.slides[linksAt];
+  const m = links.title.match(/^(\d+)\.\s*(.*)$/);
+  const codeTitle = m ? `${m[1]}. 핵심 코드` : '핵심 코드';
+  const linksTitle = m ? `${Number(m[1]) + 1}. ${m[2]}` : links.title;
+  return [
+    ...project.slides.slice(0, linksAt),
+    { type: 'code', title: codeTitle, projectId: project.id },
+    { ...links, title: linksTitle },
+    ...project.slides.slice(linksAt + 1),
+  ];
+}
 
 // 드론 프로젝트: 개발 슬라이드 12장 뒤에 사업계획 슬라이드를 넣고, 기술 스택·링크는 맨 뒤에 둔다
 const DRONE_PLAN_SLIDES = droneBusinessPlanSlides(13);
@@ -96,16 +114,19 @@ const PlaySlide = ({ slide }) => {
 };
 
 // 프로젝트 상세 모달: 기본 정보 ↔ 슬라이드 보기. Esc 키나 바깥 클릭으로 닫힌다.
-const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
-  const project = projects.find(p => p.id === selectedProjectId);
-  const demo = project ? DEMO_VIDEOS[project.id] : null;
+const ProjectDetailModal = ({ projects, selectedProjectId, initialSlide, onClose }) => {
+  const baseProject = projects.find(p => p.id === selectedProjectId);
+  const project = baseProject ? { ...baseProject, slides: withCodeSlide(baseProject) } : null;
+  const demo = baseProject ? DEMO_VIDEOS[baseProject.id] : null;
 
   const [currentView, setCurrentView] = useState('simple');
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
   useEffect(() => {
-    setCurrentView('simple');
-    setCurrentSlideIndex(0); 
+    // 카드의 "코드 보기" 버튼으로 열면 바로 핵심 코드 슬라이드로 간다
+    const codeAt = initialSlide === 'code' && project ? project.slides.findIndex((s) => s.type === 'code') : -1;
+    setCurrentView(codeAt >= 0 ? 'slideshow' : 'simple');
+    setCurrentSlideIndex(Math.max(codeAt, 0));
 
     // Escape 키를 누르면 모달을 닫는 이벤트 리스너 함수 정의
     const handleEscape = (event) => {
@@ -119,7 +140,9 @@ const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
     return () => {
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [selectedProjectId, onClose]);
+    // project 는 렌더마다 새로 만들어지므로 의존성에서 뺀다 (selectedProjectId 로 충분)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProjectId, initialSlide, onClose]);
 
   // 모달 외부 클릭 시 닫기 핸들러
   const handleOverlayClick = (event) => {
@@ -210,6 +233,9 @@ const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
         </>
       )}
     </div>
+)}
+{currentSlide.type === 'code' && (
+    <CodeSlide title={currentSlide.title} projectId={currentSlide.projectId} />
 )}
       {currentSlide.type === 'image_text' && (
                 <div className="slide slide-image-text">
@@ -317,6 +343,7 @@ const ProjectDetailModal = ({ projects, selectedProjectId, onClose }) => {
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(null); 
+  const [initialSlide, setInitialSlide] = useState(null); // "code": 카드의 코드 보기 버튼으로 열었을 때
     const contentRefs = useRef([]);
   let currentRefIndex = 10; // 첫 About 섹션에서 사용하는 0-9번 ref 다음 인덱스
 
@@ -568,7 +595,8 @@ useEffect(() => {
     },
   ];
 
-  const handleProjectClick = (projectId) => {
+  const handleProjectClick = (projectId, opts = {}) => {
+    setInitialSlide(opts.slide ?? null);
     setSelectedProjectId(projectId); // 클릭된 프로젝트의 ID를 selectedProjectId에 저장
     setIsModalOpen(true); // 모달 열기
   };
@@ -906,6 +934,7 @@ useEffect(() => {
         <ProjectDetailModal 
           projects={projectsData} 
           selectedProjectId={selectedProjectId} 
+          initialSlide={initialSlide}
           onClose={handleCloseModal} 
         />
       )}
