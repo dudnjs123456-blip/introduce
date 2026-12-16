@@ -2093,3 +2093,50 @@ section {
 .skill-list li { flex-wrap: wrap; }
 .skills-content .skills-note { grid-column: 1 / -1; margin-top: calc(-1 * var(--spacing-md)); }
 .skills-content > h3 { grid-column: 1 / -1; }
+
+/* 프로젝트 카드: 대표 3개 + 나머지 3개, 썸네일은 모두 16:10 */
+.projects-grid-featured,
+.projects-grid-rest {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.projects-grid-rest {
+  margin-top: var(--spacing-lg);
+}
+.project-card .project-thumbnail {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.project-card-featured {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.project-card-featured .project-title {
+  font-size: 1.4rem;
+}
+.project-featured-label {
+  align-self: flex-start;
+  margin: 0.9rem 1rem 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.project-result {
+  margin: 0 1rem 0.4rem;
+  font-weight: 700;
+  color: #ffe58a;
+  font-size: 0.95rem;
+}
+@container (max-width: 1040px) {
+  .projects-grid-featured,
+  .projects-grid-rest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 600px) {
+  .projects-grid-featured,
+  .projects-grid-rest {
+    grid-template-columns: 1fr;
+  }
+}
