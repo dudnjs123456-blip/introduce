@@ -350,11 +350,13 @@ function App() {
 
 useEffect(() => {
     const observer = new IntersectionObserver(
-        (entries) => {
+        (entries, obs) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.remove('is-exiting-left', 'is-exiting-right');
                     entry.target.classList.add('is-visible');
+                    // 한 번 나타난 내용은 계속 보이게 둔다 (좌우로 빠지는 연출이 있는 소개 문단만 계속 지켜본다)
+                    if (!entry.target.classList.contains('about-intro')) obs.unobserve(entry.target);
                 } else {
                     entry.target.classList.remove('is-visible');
                     if (entry.target.classList.contains('about-intro')) {
@@ -374,7 +376,11 @@ useEffect(() => {
 
     // ✨✨✨ Netlify 로그와 ESLint 에러 해결을 위한 핵심 수정 부분 ✨✨✨
     // contentRefs.current의 현재 값을 캡처합니다.
-    const refsSnapshot = contentRefs.current.filter(el => el !== null);
+    // ref 번호에 빠진 요소가 있어도 화면에 안 나타나는 일이 없도록, 페이지의 .content-item을 모두 함께 지켜본다
+    const refsSnapshot = Array.from(new Set([
+        ...contentRefs.current.filter(el => el !== null),
+        ...document.querySelectorAll('.content-item:not(.is-visible)'),
+    ]));
 
     refsSnapshot.forEach((el) => {
         observer.observe(el);

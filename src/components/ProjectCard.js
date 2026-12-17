@@ -30,31 +30,33 @@ const ProjectCard = React.forwardRef(function ProjectCard({ project, delay, onOp
       ) : (
         <img src={project.thumbnail} alt={project.name} className="project-thumbnail" loading="lazy" width="800" height="500" />
       )}
-      {project.featured && <span className="project-featured-label">대표 프로젝트</span>}
-      <h3 className="project-title">{project.name}</h3>
-      {project.result && <p className="project-result">{project.result}</p>}
-      <p className="project-description">{project.description}</p>
-      <div className="project-tech-stack">
-        {project.techStack.map((tech) => <span key={tech}>{tech}</span>)}
-      </div>
-      {(project.github || project.demo) && (
-        <div className="project-links">
-          {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>GitHub</a>}
-          {hasCode && (
-            <button
-              type="button"
-              className="btn-secondary btn-code"
-              onClick={(event) => {
-                stop(event);
-                onOpen(project.id, { slide: 'code' });
-              }}
-            >
-              코드 보기
-            </button>
-          )}
-          {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>{project.cardDemoLabel || '플레이하기'}</a>}
+      <div className="project-card-body">
+        {project.featured && <span className="project-featured-label">대표 프로젝트</span>}
+        <h3 className="project-title">{project.name}</h3>
+        {project.result && <p className="project-result">{project.result}</p>}
+        <p className="project-description">{project.description}</p>
+        <div className="project-tech-stack">
+          {project.techStack.map((tech) => <span key={tech}>{tech}</span>)}
         </div>
-      )}
+        {(project.github || project.demo) && (
+          <div className="project-links">
+            {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>GitHub</a>}
+            {hasCode && (
+              <button
+                type="button"
+                className="btn-secondary btn-code"
+                onClick={(event) => {
+                  stop(event);
+                  onOpen(project.id, { slide: 'code' });
+                }}
+              >
+                코드 보기
+              </button>
+            )}
+            {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-secondary" onClick={stop}>{project.cardDemoLabel || '플레이하기'}</a>}
+          </div>
+        )}
+      </div>
     </div>
   );
 });

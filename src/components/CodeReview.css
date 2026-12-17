@@ -35,9 +35,10 @@
 /* 필터·페이지 버튼: 히어로 버튼과 같은 흑백 알약 모양 (선택·호버 = 흰 바탕 + 검정 글자) */
 .cr-chip,
 .cr-page-btn {
-  font-family: 'Do Hyeon', var(--font-family-primary);
+  font-family: var(--font-family-primary);
+  font-weight: 700;
   font-size: 1rem;
-  letter-spacing: 0.03em;
+  letter-spacing: -0.02em;
   color: #f2f2f2;
   background: #111111;
   border: 1.5px solid rgba(255, 255, 255, 0.35);

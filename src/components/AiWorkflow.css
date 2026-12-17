@@ -8,10 +8,10 @@
   max-width: 1180px;
 }
 .section-ai-workflow .section-title {
-  font-family: 'Jua', var(--font-family-primary);
+  font-family: var(--font-family-primary);
   font-size: clamp(2rem, 3.8vw, 3rem);
-  font-weight: 400;
-  letter-spacing: 0.015em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .section-ai-workflow .section-title::after {
   display: none;
@@ -219,4 +219,21 @@
 .aiw-card,
 .aiw-card h3 {
   text-align: left;
+}
+
+/* 휴대폰: 흐름 그림을 한 줄짜리 칸으로 촘촘하게 */
+@media (max-width: 860px) {
+  .aiw-flow ol {
+    gap: 1.1rem;
+  }
+  .aiw-flow li {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.8rem;
+  }
+  .aiw-flow li + li::before {
+    top: -1.05rem;
+    font-size: 0.85rem;
+  }
 }
