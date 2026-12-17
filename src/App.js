@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import UpdateLog from './components/UpdateLog';
+import HeroProcess from './components/HeroProcess';
 import StatsCard from './components/StatsCard';
 import NightSky from './components/NightSky';
 import Runner from './components/Runner';
@@ -32,14 +33,6 @@ function withCodeSlide(project) {
 // 드론 프로젝트: 개발 슬라이드 12장 뒤에 사업계획 슬라이드를 넣고, 기술 스택·링크는 맨 뒤에 둔다
 const DRONE_PLAN_SLIDES = droneBusinessPlanSlides(13);
 const DRONE_TAIL_NO = 13 + DRONE_PLAN_SLIDES.filter((s) => s.type !== 'title').length;
-
-// 첫 화면 핵심 숫자 (근거: 각 프로젝트 슬라이드 · 저장소)
-const HERO_BADGES = [
-  { value: '4개', label: '직접 배포한 서비스' },
-  { value: '이격 위반 0건', label: '드론 피크 운항 · 테스트 142개' },
-  { value: '50초 → 7.5초', label: '법령 코드 진단 시간' },
-  { value: '24 → 46건', label: '발코니 도크 30분 배송 완료' },
-];
 
 // 기술 스택: 기술마다 실제로 쓴 프로젝트를 함께 적는다
 const SKILL_GROUPS = [
@@ -684,14 +677,7 @@ useEffect(() => {
           </p>
           <h2 className="hero-title"><span className="hero-title-intro">아이디어를 코드로 구현하는</span> <span className="highlight">프론트엔드 개발자</span> <span className="animated-name">윤여원</span>입니다!</h2>
           <p className="hero-description">AI와 협업해 기획부터 배포까지 혼자 끝내고, 결과를 숫자로 검증합니다.</p>
-          <ul className="hero-badges" aria-label="핵심 숫자">
-            {HERO_BADGES.map((badge) => (
-              <li key={badge.label} className="hero-badge">
-                <strong>{badge.value}</strong>
-                <span>{badge.label}</span>
-              </li>
-            ))}
-          </ul>
+          <HeroProcess />
           <a href="#projects" className="btn-primary">내 프로젝트 보러가기</a>
           <div className="social-links">
             <a href="https://github.com/dudnjs123456-blip" target="_blank" rel="noopener noreferrer">GitHub</a>
