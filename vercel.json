@@ -3,5 +3,7 @@
     "deploymentEnabled": {
       "claude/code-review-posts": false
     }
-  }
+  },
+  "buildCommand": "npm run build",
+  "outputDirectory": "build"
 }
