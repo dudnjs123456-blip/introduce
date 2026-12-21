@@ -1,0 +1,58 @@
+{
+  "review_date": "2026-12-21",
+  "repo": "dudnjs123456-blip/introduce",
+  "title": "포트폴리오를 흑백 정적 사이트로 교체하고 방명록·코드 리뷰를 순수 JS 로 이식",
+  "summary": "하루 동안 첫 화면을 React(CRA)에서 흑백 신제품 발표형 정적 페이지(site/index.html)로 바꾸고, 업데이트 기록·방문 현황·방명록·코드 리뷰를 site/live.js 로 옮겼으며, 마지막으로 폰 화면 반응형을 다듬었습니다. 빌드는 scripts/build-static.mjs 가 public/ 과 site/ 를 build/ 로 복사하며 Supabase 공개 키를 페이지에 주입합니다. 이스케이프(esc)를 일관되게 쓰는 등 안전하게 옮겼지만, 환경변수 누락 시 조용히 기능이 꺼지는 점과 방명록 스팸 방어가 클라이언트에만 있는 점은 확인이 필요합니다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "보안",
+      "file": "site/live.js:14",
+      "title": "innerHTML 로 렌더하는 모든 외부 값에 esc() 를 일관 적용",
+      "code": "const esc = (s) => String(s == null ? '' : s).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));",
+      "comment": "방명록 이름·내용, 리뷰 글의 제목·코드·코멘트, GitHub 커밋 메시지까지 문자열 연결 HTML 이지만 전부 esc 를 거칩니다. 사용자 입력이 들어오는 방명록에서 XSS 가 막힙니다. 빌드 스크립트에서도 JSON 의 '<' 를 \\u003c 로 바꿔 inline script 주입을 막았습니다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "보안",
+      "file": "site/live.js:316",
+      "title": "방명록 스팸 방어(쿨다운·허니팟)가 클라이언트에만 있음",
+      "code": "if ($('#lv-gb-trap').value) return;\nconst wait = cooldownLeft();\nif (wait > 0) return say(wait + '초 뒤에 다시 남길 수 있어요.', 'error');",
+      "comment": "쿨다운은 브라우저 저장소 기준이고 anon 키는 페이지에 공개되어 있어, REST API 로 직접 insert 하면 모두 우회됩니다. 서버 쪽(RLS·DB 제약·Edge Function)에 길이 제한/빈도 제한이 있는지는 이 저장소 diff 만으로 확인할 수 없습니다(확인 필요).",
+      "suggestion": "Supabase 쪽에 name/message 길이 CHECK 제약과 시간당 insert 제한(트리거 또는 Edge Function)을 두세요."
+    },
+    {
+      "severity": "warning",
+      "category": "구조",
+      "file": "scripts/build-static.mjs:33",
+      "title": "Supabase 환경변수가 없어도 빌드가 성공해 배포 후에야 기능이 꺼진 걸 알게 됨",
+      "code": "const supabase = {\n  url: process.env.REACT_APP_SUPABASE_URL || '',\n  key: process.env.REACT_APP_SUPABASE_ANON_KEY || '',\n};",
+      "comment": "Vercel 에 변수가 빠지면 로그 한 줄('Supabase 없음')만 남고 사이트는 정상 배포되어, 코드 리뷰 섹션이 '연결되지 않았어요'로 나갑니다. 오늘 추가한 코드 리뷰 자동화가 통째로 안 보이게 될 수 있습니다.",
+      "suggestion": "process.env.VERCEL 이 있는데 값이 비면 process.exit(1) 로 빌드를 실패시키거나 최소한 경고를 크게 출력하세요."
+    },
+    {
+      "severity": "info",
+      "category": "구조",
+      "file": "site/live.js:422",
+      "title": "href 에 들어가는 URL 의 스킴 검증이 없음 (낮은 위험)",
+      "code": "'<a href=\"' + esc(c.url || 'https://github.com/' + p.repo + '/commit/' + c.sha) + '\" target=\"_blank\" rel=\"noopener\">'",
+      "comment": "esc 는 따옴표는 막지만 javascript: 스킴은 막지 못합니다. 현재 url 은 자동화가 쓰는 신뢰된 DB 행이라 실제 위험은 낮고, 쓰기 키가 유출될 경우에만 의미가 있습니다.",
+      "suggestion": "/^https:\\/\\//.test(url) 인 경우에만 링크로 렌더하세요."
+    },
+    {
+      "severity": "info",
+      "category": "구조",
+      "file": "vercel.json:6",
+      "title": "build 를 정적 복사로 바꾸고 CRA 빌드는 build:react 로 분리, 원본은 legacy 브랜치에 보존",
+      "code": "\"buildCommand\": \"npm run build\",\n\"outputDirectory\": \"build\"",
+      "comment": "리디자인을 되돌릴 수 있는 길(legacy/react-site, build:react)을 남겨 둔 안전한 전환입니다. 다만 react-scripts 의존성과 src/ 는 그대로 남아 있어 설치 시간이 늘고, 앞으로 어느 쪽이 정본인지 README 에 적어 두면 좋습니다.",
+      "suggestion": ""
+    }
+  ],
+  "commits": [
+    { "sha": "c03a1489d89885c720f85e115ea87eb8fece841b", "message": "style: 폰 화면 반응형 정리 (글자 크기 · 여백 · 메뉴 한 줄 · 코드 리뷰 폭)", "url": "https://github.com/dudnjs123456-blip/introduce/commit/c03a1489d89885c720f85e115ea87eb8fece841b" },
+    { "sha": "3e51d5603f278799061e4bfdf54f7b1cc55cbab7", "message": "feat: 업데이트 기록 · 방문 현황 · 방명록 · 코드 리뷰를 새 사이트로 옮기고 발표 보기를 모달로", "url": "https://github.com/dudnjs123456-blip/introduce/commit/3e51d5603f278799061e4bfdf54f7b1cc55cbab7" },
+    { "sha": "15aa3ca36bc9f294b314e70b6dd15e7531e79e96", "message": "흑백 리디자인 적용: 정적 페이지(site/index.html)로 첫 화면 교체", "url": "https://github.com/dudnjs123456-blip/introduce/commit/15aa3ca36bc9f294b314e70b6dd15e7531e79e96" }
+  ]
+}
