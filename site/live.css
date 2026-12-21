@@ -103,5 +103,16 @@
   .lv-pill{bottom:14px;padding:9px 14px;font-size:13px}
   .lv-left{left:12px}.lv-right{right:12px}
   .lv-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:82vh;border-radius:24px}
-  .crp-head{padding:20px}.crp-body{padding:0 20px 20px}
+  .crp-head{padding:18px}.crp-body{padding:0 16px 18px}
+  .lv-pill{padding:8px 13px;font-size:12px;gap:7px}
+  .cr{margin-top:22px}
+  .cr-chip{padding:6px 12px;font-size:13px}
+  .crp{border-radius:22px}
+  .crp h3{font-size:17px}
+  .crp-meta{font-size:12px;gap:8px}
+  .crp-sum{font-size:14px;line-height:1.75}
+  .crf{padding:14px;border-left-width:4px;border-radius:14px}
+  .crf-head strong{font-size:14px}
+  .crf p{font-size:13.5px}
+  .crf pre{font-size:11px;padding:10px 12px}
 }
