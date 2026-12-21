@@ -1,0 +1,107 @@
+/* 업데이트 기록 · 방문 현황 · 방명록 · 코드 리뷰 (site/live.js) — 흰 바탕 · 검은 테두리 */
+.lv-pill{position:fixed;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:9px;border:2px solid #0a0a0a;background:#fff;color:#0a0a0a;border-radius:999px;padding:11px 18px;font:700 14px 'Noto Sans KR',Inter,sans-serif;cursor:pointer;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);transition:background .2s,color .2s,transform .2s}
+.lv-pill:hover{background:#0a0a0a;color:#fff;transform:translateY(-2px)}
+.lv-pill.is-hidden{opacity:0;pointer-events:none}
+.lv-left{left:22px}
+.lv-right{right:22px;background:#0a0a0a;color:#fff}
+.lv-right:hover{background:#fff;color:#0a0a0a}
+.lv-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.lv-dot.live{background:#ff3b30;animation:lv-pulse 1.6s ease-out infinite}
+@keyframes lv-pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.55)}100%{box-shadow:0 0 0 9px rgba(255,59,48,0)}}
+.lv-back{position:fixed;inset:0;z-index:41;background:rgba(10,10,10,.28);backdrop-filter:blur(2px)}
+.lv-panel{position:fixed;top:84px;bottom:22px;z-index:42;width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;background:#fff;color:#0a0a0a;border:2px solid #0a0a0a;border-radius:28px;box-shadow:0 40px 90px -40px rgba(0,0,0,.55);overflow:hidden;font-family:'Noto Sans KR',Inter,sans-serif;animation:lv-in .28s cubic-bezier(.2,.7,.2,1)}
+.lv-panel[hidden],.lv-back[hidden]{display:none}
+.lv-p-left{left:22px}
+.lv-p-right{right:22px}
+@keyframes lv-in{from{opacity:0;transform:translateY(16px)}}
+.lv-head{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 24px 16px;border-bottom:1px solid #e8e8e8}
+.lv-head h2{margin:6px 0 0;font-size:24px;font-weight:900;letter-spacing:-.03em}
+.lv-eye{margin:0;display:flex;align-items:center;gap:8px;font:600 12px Inter,sans-serif;letter-spacing:.18em;color:#8a8a8a}
+.lv-x{border:1.5px solid #0a0a0a;background:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:13px}
+.lv-x:hover{background:#0a0a0a;color:#fff}
+.lv-body{flex:1;overflow:auto;padding:18px 24px 24px}
+.lv-empty{margin:0;color:#777;font-size:14px;list-style:none}
+.lv-day{margin-bottom:22px}
+.lv-day h3{margin:0 0 10px;display:flex;align-items:center;gap:8px;font:800 14px Inter,'Noto Sans KR',sans-serif}
+.lv-today{background:#0a0a0a;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
+.lv-day ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;border-left:2px solid #0a0a0a;padding-left:14px}
+.lv-day li{font-size:14px;line-height:1.55}
+.lv-day li a,.lv-day li>span{color:#222;text-decoration:none}
+.lv-day li a:hover{text-decoration:underline}
+.lv-meta{display:flex;gap:6px;margin-bottom:3px}
+.lv-repo{font-size:11px;font-weight:700;border:1px solid #0a0a0a;border-radius:999px;padding:1px 8px}
+.lv-type{font-size:11px;color:#777;padding:2px 0}
+.lv-more{width:100%;border:1.5px solid #0a0a0a;background:#fff;border-radius:999px;padding:11px;font-weight:700;cursor:pointer}
+.lv-more:hover{background:#0a0a0a;color:#fff}
+.lv-grid{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv-grid>div{border:1.5px solid #e3e3e3;border-radius:18px;padding:14px 16px}
+.lv-grid>div.lv-main{grid-column:1/-1;background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.lv-grid dt{font-size:12px;color:#8a8a8a}
+.lv-grid dd{margin:6px 0 0;font:800 26px/1 Inter,sans-serif;letter-spacing:-.03em}
+.lv-grid .lv-main dd{font-size:44px}
+.lv-grid dd small{font-size:13px;font-weight:600;margin-left:3px}
+.lv-grid dd.lv-txt{font-size:18px;font-family:'Noto Sans KR',sans-serif}
+.lv-gb{margin-top:22px;border-top:1px solid #e8e8e8;padding-top:18px}
+.lv-gb h3{margin:0 0 12px;font-size:17px;font-weight:900;display:flex;gap:8px;align-items:center}
+.lv-gb h3 span:not(:empty){background:#0a0a0a;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px}
+.lv-gb form{display:flex;flex-direction:column;gap:8px}
+.lv-gb input,.lv-gb textarea{font:inherit;font-size:14px;border:1.5px solid #cfcfcf;border-radius:14px;padding:10px 12px;resize:vertical;background:#fff;color:#0a0a0a}
+.lv-gb input:focus,.lv-gb textarea:focus{outline:none;border-color:#0a0a0a}
+.lv-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lv-gb-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.lv-gb-foot button{border:0;background:#0a0a0a;color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer}
+.lv-gb-foot button:disabled{opacity:.5}
+.lv-gb-status{margin:0;font-size:13px;min-height:0}
+.lv-gb-status.is-error{color:#c0392b}
+.lv-note{margin:0;font-size:12px;color:#888}
+.lv-gb-list{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.lv-gb-list li:not(.lv-empty){border:1.5px solid #ececec;border-radius:16px;padding:12px 14px}
+.lv-gb-meta{display:flex;justify-content:space-between;font-size:13px}
+.lv-gb-meta time{color:#999;font-size:12px}
+.lv-gb-list p{margin:6px 0 0;font-size:14px;line-height:1.6;color:#333;white-space:pre-wrap;word-break:break-word}
+
+/* 코드 리뷰 */
+.cr{margin-top:28px}
+.cr-empty{margin:0;padding:28px;border:2px dashed #cfcfcf;border-radius:24px;color:#777;text-align:center}
+.cr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cr-chip{border:1.5px solid #0a0a0a;background:#fff;border-radius:999px;padding:8px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.cr-chip.is-on,.cr-chip:hover{background:#0a0a0a;color:#fff}
+.cr-list{display:flex;flex-direction:column;gap:14px}
+.crp{border:2px solid #0a0a0a;border-radius:28px;background:#fff;overflow:clip}
+.crp-head{display:block;width:100%;text-align:left;background:none;border:0;padding:24px 28px;cursor:pointer;font:inherit;color:inherit}
+.crp-head:hover{background:#f6f6f6}
+.crp-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:#777}
+.crp-repo{background:#0a0a0a;color:#fff;border-radius:999px;padding:3px 11px;font-weight:700}
+.crp h3{margin:12px 0 0;font-size:20px;line-height:1.4;font-weight:900;letter-spacing:-.02em}
+.crp-counts{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crp-tog{margin-left:auto;font-size:13px;font-weight:700;color:#555}
+.crb{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;border:1.5px solid #0a0a0a}
+.crb-critical{background:#0a0a0a;color:#fff}
+.crb-warning{background:#fff;color:#0a0a0a}
+.crb-info{background:#fff;color:#777;border-color:#bbb}
+.crb-good{background:#f1f1f1;color:#0a0a0a;border-color:#f1f1f1}
+.crp-body{padding:0 28px 26px;display:flex;flex-direction:column;gap:12px}
+.crp-sum{margin:0;font-size:15px;line-height:1.8;color:#333}
+.crf{border:1.5px solid #e3e3e3;border-left:5px solid #0a0a0a;border-radius:16px;padding:16px 18px}
+.crf-info,.crf-good{border-left-color:#bbb}
+.crf-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crf-head strong{font-size:15px}
+.crf-cat{font-size:12px;color:#777}
+.crf-file{margin-top:8px;font:600 12px 'IBM Plex Mono',monospace;color:#666;word-break:break-all}
+.crf pre{margin:10px 0 0;background:#0a0a0a;color:#ddd;border-radius:12px;padding:12px 14px;font:12px/1.6 'IBM Plex Mono',monospace;overflow:auto;max-height:280px}
+.crf p{margin:10px 0 0;font-size:14px;line-height:1.75;color:#333}
+.crf-sug span{display:inline-block;margin-right:8px;background:#0a0a0a;color:#fff;border-radius:6px;padding:0 7px;font-size:12px;font-weight:800}
+.crp-commits summary{cursor:pointer;font-size:13px;font-weight:700;color:#555}
+.crp-commits ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:#444}
+.crp-commits code{font:600 12px 'IBM Plex Mono',monospace}
+.cr-pager{margin-top:22px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.cr-pager button{min-width:40px;height:40px;border:1.5px solid #0a0a0a;background:#fff;border-radius:999px;font-weight:700;cursor:pointer}
+.cr-pager button.is-on,.cr-pager button:hover:not(:disabled){background:#0a0a0a;color:#fff}
+.cr-pager button:disabled{opacity:.3;cursor:default}
+
+@media (max-width:700px){
+  .lv-pill{bottom:14px;padding:9px 14px;font-size:13px}
+  .lv-left{left:12px}.lv-right{right:12px}
+  .lv-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:82vh;border-radius:24px}
+  .crp-head{padding:20px}.crp-body{padding:0 20px 20px}
+}
