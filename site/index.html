@@ -201,7 +201,22 @@ a{color:#111}a:hover{color:#555}
 @keyframes caret-in{from{visibility:hidden}}@keyframes caret{50%{opacity:0}}
 .h-up{animation:h-up .9s .95s cubic-bezier(.2,.7,.2,1) both}.h-up2{animation-delay:1.15s}
 @keyframes h-up{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){.h-sp,.hl>span,.mk::after,.caret,.h-up{animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rot{display:inline-block;vertical-align:bottom;height:1.2em;line-height:1.2em;margin:-.08em 0;overflow:hidden;width:2.63em;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);animation:rot-w 9s 2.2s infinite}
+.rot-in{display:flex;flex-direction:column;align-items:center;animation:rot-y 9s 2.2s infinite}
+.rot-in b{display:block;height:1.2em;font-weight:inherit;white-space:nowrap}
+.rot-in b{animation:9s 2.2s infinite}
+.rot-in b:nth-child(1){animation-name:rb1}.rot-in b:nth-child(2){animation-name:rb2;opacity:0}.rot-in b:nth-child(3){animation-name:rb3;opacity:0}.rot-in b:nth-child(4){animation-name:rb4;opacity:0}
+@keyframes rb1{0%,28%{opacity:1}31%,100%{opacity:0}}
+@keyframes rb2{0%,30%{opacity:0}33%,61%{opacity:1}64%,100%{opacity:0}}
+@keyframes rb3{0%,63%{opacity:0}66%,94%{opacity:1}97%,100%{opacity:0}}
+@keyframes rb4{0%,96%{opacity:0}100%{opacity:1}}
+@keyframes rot-y{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-1.2em)}66%,94%{transform:translateY(-2.4em)}100%{transform:translateY(-3.6em)}}
+@keyframes rot-w{0%,28%{width:2.63em}33%,61%{width:3.5em}66%,94%{width:3.5em}100%{width:2.63em}}
+.rot,.rot-in{animation-timing-function:cubic-bezier(.7,0,.25,1)}
+.shine{background:linear-gradient(100deg,#0a0a0a 42%,#a8a8a8 50%,#0a0a0a 58%) 100% 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s 2.4s linear infinite}
+@keyframes shine{0%{background-position:100% 0}35%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.h-sp,.hl>span,.mk::after,.caret,.h-up,.rot,.rot-in,.rot-in b,.shine{animation:none!important}.rot-in b:first-child{opacity:1}}
 @media (prefers-reduced-motion:reduce){.rv,.lid,.lid img,.lid .doc,.lid-load,.lid-load img,.ph3d,.out,.pop{animation:none!important}}
 </style>
 
@@ -228,7 +243,7 @@ a{color:#111}a:hover{color:#555}
 
 <section id="top" style="max-width:1200px;margin:0 auto;padding:110px 24px 0;text-align:center">
 <p style="margin:0 0 20px;font:600 14px Inter,sans-serif;letter-spacing:.24em;color:#6b6b6b;line-height:1.9"><span class="h-sp">FRONTEND DEVELOPER</span><br><span class="h-sp h-sp2">윤여원</span></p>
-<h1 style="margin:0;font-size:clamp(46px,7.4vw,104px);line-height:1.04;font-weight:900;letter-spacing:-0.045em"><span class="hl"><span>AI와 함께 만들고</span></span><span class="hl hl2"><span><span class="mk">숫자로</span> 확인합니다<i class="caret" aria-hidden="true"></i></span></span></h1>
+<h1 style="margin:0;font-size:clamp(46px,7.4vw,104px);line-height:1.04;font-weight:900;letter-spacing:-0.045em"><span class="hl"><span><span class="shine">AI와 함께 만들고</span></span></span><span class="hl hl2"><span><span class="mk"><span class="sr">숫자로</span><span class="rot" aria-hidden="true"><span class="rot-in"><b>숫자로</b><b>테스트로</b><b>측정으로</b><b>숫자로</b></span></span></span> 확인합니다<i class="caret" aria-hidden="true"></i></span></span></h1>
 <p class="h-up" style="margin:28px auto 0;max-width:640px;font-size:20px;line-height:1.6;color:#4a4a4a">AI와 협업해 기획부터 배포까지 혼자 끝내고 결과를 숫자로 검증하는 프론트엔드 개발자입니다.</p>
 <div class="h-up h-up2" style="margin-top:36px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
 <a href="#work" style="text-decoration:none;background:#0a0a0a;color:#fff;padding:16px 28px;border-radius:999px;font-weight:700;font-size:16px">프로젝트 보기</a>
