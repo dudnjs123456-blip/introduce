@@ -1,0 +1,56 @@
+{
+  "review_date": "2026-12-27",
+  "repo": "dudnjs123456-blip/ONE",
+  "title": "사냥터 구역 개편 — 몬스터는 자기 구역 안에서만, 입체 그림판 몬스터 도입",
+  "summary": "북문 밖 사냥터를 '구역(원) + 오솔길 구간 + 소품'으로 다시 짰다. 몬스터 스폰이 구역 데이터(HUNT_ZONES)에서 파생되고, 배회·추격이 구역 반경 안으로 묶였으며, 고블린·산적·오우거·흑기사는 Firefly 앞·옆·뒤 그림을 높이·표면 지도로 부풀린 입체 그림판(PaintedMonster)으로 바뀌었다. 구역·길·나무 배치가 같은 데이터를 보도록 정리된 점이 좋고, 구역 경계 처리와 그림 자원 크기 쪽은 확인이 필요하다. 114개 파일 중 대부분은 그림 원본이며 코드 변경은 약 1,000줄이다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "구조",
+      "file": "src/game/data/monsters.ts:60",
+      "title": "스폰 위치가 구역 데이터에서 파생되어 구역·몬스터·표지가 어긋나지 않는다",
+      "code": "const ring = (type, zone, n, rk, a0) => {\n  const zn = zoneOf(zone);\n  return Array.from({ length: n }, (_, i) => {\n    const a = (i / n) * Math.PI * 2 + a0;\n    return { type, zone, x: ..., z: ... };\n  });\n};",
+      "comment": "예전에는 스폰 좌표를 하드코딩해서 구역 이동 시 몬스터가 구역 밖에 남을 수 있었다. 이제 구역 중심·반지름 × 비율로 계산하므로 구역을 옮기거나 키워도 스폰이 따라간다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "버그",
+      "file": "src/game/core/field.ts:541",
+      "title": "구역 가장자리에서 선공 해제와 재선공이 번갈아 일어날 수 있다 (확인 필요)",
+      "code": "if (!m.aggro && !m.returning && p && ... && outOfZone(p.x, p.z) < RADIUS_SLACK) m.aggro = true;\nif (m.aggro && (!p || home > LEASH || outOfZone(f.x, f.z) > RADIUS_SLACK)) { m.aggro = false; m.returning = true; ... }",
+      "comment": "선공 조건은 '플레이어가 구역 반경+2 안', 해제 조건은 '몬스터 자신이 구역 반경+2 밖'이라 기준이 서로 다르다. 플레이어가 경계 근처에서 버티면 몬스터가 경계까지 나갔다가 복귀(returning)했다가 다시 노리는 패턴이 반복될 수 있다. returning 상태가 언제 풀리는지는 이 diff만으로는 알 수 없어 시뮬레이션 확인이 필요하다.",
+      "suggestion": "선공 진입은 반경 안(여유 0), 해제는 반경+여유로 두는 식의 히스테리시스를 두고, scripts/field-sim.ts에 경계 근처 반복 시나리오를 추가해 보자."
+    },
+    {
+      "severity": "info",
+      "category": "핵심 로직",
+      "file": "src/game/render/paintedMonster.ts:96",
+      "title": "높이·표면 지도로 판을 부풀리고 카메라 쪽으로 30%만 돌리는 입체 그림판",
+      "code": "this.geo = new THREE.PlaneGeometry(1, 1, 40, 64);\n...\ndisplacementMap: t.height,\ndisplacementScale: THICK * h,\nnormalMap: t.normal,",
+      "comment": "그림 한 장짜리 판에 displacement/normal 맵을 걸어 실제 두께와 조명을 얻고, 앞·옆·뒤 세 장을 카메라 각도에 맞춰 섞는다. 40×64 분할 판 두 장(현재 방향 + 전환 방향)이 몬스터마다 생기므로 몬스터 수가 늘면 정점 수가 곱으로 늘어난다.",
+      "suggestion": "몬스터가 많아지면 거리별로 분할 수를 줄이거나 같은 종류끼리 InstancedMesh로 묶는 것을 검토."
+    },
+    {
+      "severity": "warning",
+      "category": "성능",
+      "file": "src/game/render/fieldRenderer.ts:508",
+      "title": "나무 배치 검사가 구역 수 × 오솔길 구간 수만큼 후보마다 돈다",
+      "code": "const clear = (x, z, pad = 3.5) => !nearTrail(x, z) && trailDist(x, z) > 1.2 + pad * 0.25 && !zoneAt(x, z, pad * 0.35);",
+      "comment": "나무 후보를 최대 6000번 뽑아 120그루를 만드는데 후보마다 TRAIL_SEGMENTS(10개)와 구역(4개)을 훑는다. 초기 1회 계산이라 지금은 충분히 가볍지만, 구역·구간이 늘면 로딩 지연으로 느껴질 수 있다.",
+      "suggestion": "구간이 늘어나면 격자 캐시나 바운딩 박스 선검사를 추가."
+    },
+    {
+      "severity": "info",
+      "category": "구조",
+      "file": "scripts/cut-sheet.mjs:1",
+      "title": "그림 시트 자르기 도구는 배경색 거리와 연결 성분으로 동작 — 임계값이 고정",
+      "code": "const T = 26;\n...\nconst big = boxes.filter((b) => b.n > total * 0.03)",
+      "comment": "테두리에서 이어진 배경을 flood fill로 지우고, 큰 덩어리만 몬스터로 본다. 배경과 비슷한 색의 몬스터(회색 갑옷 등)는 구멍이 날 수 있고, 마지막 줄의 '조각 수 불일치' 경고만 안전장치다. 도구 자체는 작업 흐름을 크게 줄여 주는 좋은 선택이다.",
+      "suggestion": "임계값 T와 조각 비율(0.03)을 --t, --min 옵션으로 열어 두면 시트마다 조정하기 쉽다."
+    }
+  ],
+  "commits": [
+    { "sha": "90b21b2bd37145e4aa93cd9bc568a4ddc6f02c1b", "message": "사냥터: 길 · 구역 또렷하게, 몬스터는 자기 구역 안에만, Firefly 입체 그림 몬스터 · 소품", "url": "https://github.com/dudnjs123456-blip/ONE/commit/90b21b2bd37145e4aa93cd9bc568a4ddc6f02c1b" }
+  ]
+}

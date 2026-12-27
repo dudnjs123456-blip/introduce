@@ -1,0 +1,39 @@
+{
+  "review_date": "2026-12-27",
+  "repo": "dudnjs123456-blip/introduce",
+  "title": "IRON FIST 소개 슬라이드 갱신 — 서리 연계와 사냥터 구역 내용 추가",
+  "summary": "포트폴리오의 IRON FIST 프로젝트 슬라이드에 서리(여우 정령) 기술·연계 아홉 가지 설명과 인게임 캡처 이미지를 넣고, 이어서 사냥터 구역·입체 그림 몬스터 내용을 14번 슬라이드 본문에 추가했다. 코드 변경은 App.js 의 슬라이드 데이터 문자열과 site/index.html 한 줄이 전부다. ONE 저장소의 작업(구역 개편)을 같은 날 소개글에 반영하는 흐름이 좋다.",
+  "findings": [
+    {
+      "severity": "good",
+      "category": "구조",
+      "file": "src/App.js:539",
+      "title": "슬라이드를 데이터 배열(type/title/content)로 선언해 내용 갱신이 문자열 수정으로 끝난다",
+      "code": "{ type: 'image_text', title: '14. 사냥터와 근 기술', image: '/ironfist-outskirts.jpg', ... content: '<strong>무엇을</strong> ...' }",
+      "comment": "무엇을/어려웠던 점/해결/결과 네 칸 구조가 슬라이드마다 일관돼 읽기 쉽고, 오늘 같은 갱신도 컴포넌트 변경 없이 데이터만 고치면 된다.",
+      "suggestion": ""
+    },
+    {
+      "severity": "warning",
+      "category": "보안",
+      "file": "src/App.js:539",
+      "title": "HTML 문자열을 content 로 넣는 구조 — 값이 외부 입력이 되면 XSS 위험 (확인 필요)",
+      "code": "content: '<strong>무엇을</strong> 북문 밖에 외곽 길을 내고, ... <br/><strong>어려웠던 점</strong> ...'",
+      "comment": "슬라이드 본문이 HTML 문자열이라 렌더링 쪽에서 dangerouslySetInnerHTML 같은 방식을 쓸 것으로 보인다(렌더 코드는 이번 diff 밖이라 확인 필요). 지금은 작성자가 직접 넣는 고정 문자열이라 안전하지만, 나중에 DB·관리자 입력으로 바뀌면 위험해진다.",
+      "suggestion": "외부 입력이 생기는 시점에 DOMPurify 같은 정화 단계를 넣거나 content 를 구조화된 데이터로 바꾸자."
+    },
+    {
+      "severity": "info",
+      "category": "가독성",
+      "file": "src/App.js:539",
+      "title": "한 줄에 수천 자 문자열이 들어 있어 diff 와 편집이 어렵다",
+      "code": "{ type: 'image_text', title: '14. 사냥터와 근 기술', ... content: '...(1,000자 이상)...' }",
+      "comment": "오늘 변경도 한 줄 안의 문장 추가라 diff 에서 어디가 바뀌었는지 찾기 어렵다. 프로젝트가 늘어날수록 App.js 가 데이터로 비대해진다.",
+      "suggestion": "프로젝트 슬라이드 데이터를 src/data/ironfist.js 같은 별도 파일로 분리하고 항목별로 줄바꿈하면 리뷰가 쉬워진다."
+    }
+  ],
+  "commits": [
+    { "sha": "24766a1ace7d1531aacaff59dc6e1083df4e1565", "message": "feat: IRON FIST 에 R 접힌 하늘 · 서리 A S D · 연계 아홉 가지 슬라이드 추가 (그림자 발 인게임 캡처)", "url": "https://github.com/dudnjs123456-blip/introduce/commit/24766a1ace7d1531aacaff59dc6e1083df4e1565" },
+    { "sha": "ebae3a609f5fd93405f43c96167c5a0e6b9bf38d", "message": "IRON FIST: 사냥터 길·구역과 Firefly 입체 그림 몬스터 내용 추가", "url": "https://github.com/dudnjs123456-blip/introduce/commit/ebae3a609f5fd93405f43c96167c5a0e6b9bf38d" }
+  ]
+}
