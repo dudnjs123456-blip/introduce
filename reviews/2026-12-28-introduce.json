@@ -1,0 +1,66 @@
+{
+ "review_date": "2026-12-28",
+ "repo": "dudnjs123456-blip/introduce",
+ "title": "포트폴리오 카드 데모 영상 지연 로딩과 IRON FIST 슬라이드 갱신",
+ "summary": "포트폴리오 첫 화면 문구와 카드 제목을 정리하고, 카드에 노트북 화면 데모 영상을 넣었다. 영상은 화면에 들어올 때만 불러와 재생하는 지연 로딩 방식이라 첫 로딩 부담이 적다. 알바툰을 맨 아래로 내리고 EYWA를 웹/앱으로 나눠 설명했으며, IRON FIST 슬라이드는 서리 연계 6가지와 강변 갈대밭 지역 추가를 반영했다. 대부분 문구·콘텐츠 갱신이고 live.js의 영상 제어가 유일한 로직이다.",
+ "findings": [
+  {
+   "severity": "good",
+   "category": "성능",
+   "file": "site/live.js:demoVideos",
+   "title": "데모 영상을 화면에 들어올 때만 불러오고 벗어나면 멈춤",
+   "code": "sources.forEach((s) => { s.src = s.dataset.src; });\n...\nconst io = new IntersectionObserver((entries) => {\n  entries.forEach((e) => e.target._lv.show(e.isIntersecting));\n}, { threshold: 0.35 });",
+   "comment": "preload=\"none\"에 src를 data-src로 미뤄 두어 첫 방문 때 영상 용량을 받지 않는다. 동작 줄이기(prefers-reduced-motion) 설정을 존중하고, 사용자가 직접 멈춘 영상은 다시 저절로 재생하지 않으며, 로딩 실패 시 포스터가 남는 폴백까지 있어 접근성과 안정성이 좋다.",
+   "suggestion": ""
+  },
+  {
+   "severity": "info",
+   "category": "가독성",
+   "file": "site/live.js:demoVideos",
+   "title": "상태가 클로저 안 st 객체와 DOM 클래스에 나뉘어 있음",
+   "code": "const st = { loaded: false, visible: false, userPaused: false, userPlay: false, failed: false };\n...\nbox.classList.add('on');",
+   "comment": "재생 상태를 st와 클래스(on/err)·aria-pressed 세 곳에서 따로 갱신한다. 지금 규모에서는 읽을 만하지만 조건(wants)이 늘면 어긋나기 쉽다.",
+   "suggestion": "상태 → 화면 반영을 한 render 함수로 모으기."
+  },
+  {
+   "severity": "warning",
+   "category": "성능",
+   "file": "site/live.js:demoVideos",
+   "title": "IntersectionObserver 미지원 환경에서는 자동 재생이 아예 없음",
+   "code": "boxes.forEach((b) => { b._lv.show = () => {}; });",
+   "comment": "의도된 폴백이지만 show가 빈 함수이므로 버튼을 눌러도 visible이 false라 wants()가 막힌다. 클릭 경로(play 직접 호출)는 동작하지만 동작 줄이기와 섞인 경우 확인 필요.",
+   "suggestion": "폴백에서는 st.visible을 true로 두거나 클릭 시 visible을 무시."
+  },
+  {
+   "severity": "info",
+   "category": "가독성",
+   "file": "src/App.js:1",
+   "title": "슬라이드 문구가 site/index.html과 src/App.js에 중복 존재",
+   "code": "// 0b86902: site/index.html 와 src/App.js 한 줄씩 동시에 수정",
+   "comment": "같은 IRON FIST 슬라이드 설명을 정적 사이트와 CRA 앱 두 곳에 손으로 맞추고 있어, 한쪽을 빠뜨리면 두 사이트가 어긋난다. 이번에는 같이 수정되어 문제 없었다.",
+   "suggestion": "문구를 데이터 파일 하나로 모아 양쪽에서 읽기."
+  }
+ ],
+ "commits": [
+  {
+   "sha": "9772388ee4914b5e8d03f8e6874ba3c6ef24003b",
+   "message": "포트폴리오: 첫 화면 문구 되돌림 · 알바툰 맨 아래로 · EYWA 웹/앱 나눠 설명",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/9772388ee4914b5e8d03f8e6874ba3c6ef24003b"
+  },
+  {
+   "sha": "bff15e6706b1f016f0ba563f91a9d7c5cb3106b1",
+   "message": "포트폴리오: 카드 데모 영상 · 첫 화면 문구 · 카드 제목 정리",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/bff15e6706b1f016f0ba563f91a9d7c5cb3106b1"
+  },
+  {
+   "sha": "0b86902a23f750c97bd11bdb44aece3f4faa29f2",
+   "message": "IRON FIST 서리 연계 슬라이드: 부 근 연계 6가지 · 시험 110개",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/0b86902a23f750c97bd11bdb44aece3f4faa29f2"
+  },
+  {
+   "sha": "8d776613dc3a5e5ef4f3f810242bb571099d8e9c",
+   "message": "IRON FIST 사냥터 슬라이드: 다음 지역 강변 갈대밭 추가",
+   "url": "https://github.com/dudnjs123456-blip/introduce/commit/8d776613dc3a5e5ef4f3f810242bb571099d8e9c"
+  }
+ ]
+}
