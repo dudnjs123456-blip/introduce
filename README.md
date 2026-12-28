@@ -1,13 +1,13 @@
 # 윤여원 | 프론트엔드 개발자 포트폴리오
 
 아이디어를 코드로 구현하는 프론트엔드 개발자 윤여원의 포트폴리오 사이트입니다.
-React로 만들었고, 프로젝트마다 요약 카드와 발표 형식의 상세 슬라이드를 제공합니다.
+정적 HTML·CSS·JavaScript로 만들었고, 프로젝트마다 요약 카드와 발표 형식의 상세 슬라이드를 제공합니다.
 
 ## 담긴 프로젝트
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
-| EYWA 학원 관리 시스템 | 학부모 셔틀 등하원 확인·변경 흐름, DB 저장, 변경 이력, 직원용 관리 화면 ([팀 저장소](https://github.com/BIGSHOL/eywa)) | Next.js, TypeScript, Supabase |
+| EYWA 학원 관리 시스템 | 학부모 셔틀 등하원 확인·변경 흐름, DB 저장, 변경 이력, 직원용 관리 화면 (비공개 팀 저장소) | Next.js, TypeScript, Supabase |
 | AI 법령 코드 진단 | 깃 저장소 코드를 읽어 AI 기본법·개인정보보호법 등 AI 관련 법령 위반 가능성을 근거 줄과 함께 진단 ([써 보기](https://ai-law-scanner.vercel.app) · [코드](https://github.com/dudnjs123456-blip/ai-law-scanner)) | Next.js, Node.js, 정적 분석, GitHub API |
 | 드론 배송 3D 시뮬레이터 | 아파트 단지 드론 16대 배송 시뮬레이션: 3D A* 경로 탐색, 시간-공간 예약 충돌 회피, 돌발 상황 6종 대응, 가게→도크 운반, 드론 스루(가게 전속 + 공유 드론), 발코니 도크 직배송, 바람·날씨 영향과 안전 검증 ([써 보기](https://drone-delivery-sim-tau.vercel.app) · [코드](https://github.com/dudnjs123456-blip/drone-delivery-sim)) | Next.js, TypeScript, React Three Fiber, Vitest |
 | 오늘 밤의 용의자 | 휴대폰 3~4명 실시간 멀티플레이 머더미스터리: 서버 단독 진행·플레이어별 정보 분리, 2D 호텔 지도 이동·증거 조사, 시간 되감기, 범인 전용 증거 조작, Claude API AI 증인(스트리밍·fallback) ([플레이](https://tonight-suspect.onrender.com) · [코드](https://github.com/dudnjs123456-blip/tonight-suspect)) | React, TypeScript, Socket.IO, Claude API |
@@ -19,15 +19,19 @@ React로 만들었고, 프로젝트마다 요약 카드와 발표 형식의 상�
 
 ```bash
 npm install
-npm start       # http://localhost:3000
-npm run build   # 배포용 빌드
+npm run build         # build/ 폴더에 배포용 정적 사이트 생성
+npx serve build       # http://localhost:3000 에서 확인
 ```
+
+방명록·코드 리뷰를 연결하려면 `.env.local`에 `REACT_APP_SUPABASE_URL`과 `REACT_APP_SUPABASE_ANON_KEY`를 넣습니다. 없으면 방명록은 이 브라우저에만 저장됩니다.
 
 ## 구조
 
-- `src/App.js` — 페이지 전체와 프로젝트 데이터(`projectsData`), 프로젝트 상세 모달
-- `src/App.css` — 스타일
+- `site/index.html` — 실제 배포되는 페이지 전체(프로젝트 카드와 발표 슬라이드)
+- `site/live.js` · `site/live.css` — 업데이트 기록·방문 현황·방명록·코드 리뷰 목록
+- `scripts/build-static.mjs` — `public/`과 `site/`를 `build/`로 모으고 Supabase 값을 넣는 빌드 스크립트
 - `public/` — 프로젝트 스크린샷과 프로필 이미지
+- `src/` — 예전 React 버전(`npm run build:react`로 빌드 가능, 배포에는 쓰지 않음)
 
 ## 연락처
 

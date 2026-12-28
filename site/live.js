@@ -376,6 +376,84 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); deck.querySelector('.dk-prev').click(); }
   });
 
+  // ───────────── 노트북 화면 데모 영상 (.lv) ─────────────
+  // 처음엔 포스터만 보이고 영상 파일은 받지 않는다(preload="none", src 는 data-src 에 둔다).
+  // 카드가 화면에 들어오면 그때 불러와 재생하고 벗어나면 멈춘다.
+  // "동작 줄이기"를 켠 사용자는 자동 재생하지 않고, 재생 버튼을 눌렀을 때만 튼다.
+  // 영상을 못 불러오면 .err 가 붙고 포스터가 그대로 남는다(영상은 실제로 재생될 때만 보인다).
+  (function demoVideos() {
+    const boxes = Array.from(document.querySelectorAll('.lv'));
+    if (!boxes.length) return;
+    const rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+    boxes.forEach((box) => {
+      const video = box.querySelector('video');
+      const btn = box.querySelector('.lv-btn');
+      const sources = Array.from(video.querySelectorAll('source'));
+      // userPaused: 사용자가 멈춤을 눌렀다 → 다시 화면에 들어와도 저절로 틀지 않는다
+      // userPlay: 사용자가 재생을 눌렀다 → 동작 줄이기여도 화면에 있으면 튼다
+      const st = { loaded: false, visible: false, userPaused: false, userPlay: false, failed: false };
+
+      const setBtn = (playing) => {
+        btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        btn.setAttribute('aria-label', playing ? '데모 영상 멈추기' : '데모 영상 재생');
+      };
+      const fail = () => {
+        if (st.failed) return;
+        st.failed = true;
+        box.classList.remove('on');
+        box.classList.add('err');
+        try { video.pause(); } catch { /* 이미 멈춤 */ }
+        setBtn(false);
+      };
+      const load = () => {
+        if (st.loaded) return;
+        st.loaded = true;
+        sources.forEach((s) => { s.src = s.dataset.src; });
+        // 마지막 source 까지 실패하면 그 source 에서 error 가 난다
+        if (sources.length) sources[sources.length - 1].addEventListener('error', fail);
+        video.addEventListener('error', fail);
+        video.load();
+      };
+      const play = () => {
+        if (st.failed) return;
+        load();
+        const p = video.play();
+        // 자동 재생이 막히면 포스터와 재생 버튼만 남긴다
+        if (p && p.catch) p.catch(() => { if (!video.paused) return; box.classList.remove('on'); setBtn(false); });
+      };
+      const pause = () => { if (st.loaded) video.pause(); };
+      const wants = () => st.visible && !st.userPaused && (st.userPlay || !rm.matches);
+
+      video.addEventListener('playing', () => { box.classList.add('on'); setBtn(true); });
+      video.addEventListener('pause', () => setBtn(false));
+
+      btn.addEventListener('click', () => {
+        if (st.failed) return;
+        if (!video.paused && st.loaded) { st.userPaused = true; st.userPlay = false; pause(); }
+        else { st.userPaused = false; st.userPlay = true; play(); }
+      });
+
+      box._lv = {
+        show(v) { st.visible = v; if (wants()) play(); else if (!v) pause(); },
+        motion() { if (rm.matches && !st.userPlay) pause(); else if (wants()) play(); },
+      };
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => e.target._lv.show(e.isIntersecting));
+      }, { threshold: 0.35 });
+      boxes.forEach((b) => io.observe(b));
+    } else {
+      // 오래된 브라우저: 자동 재생 없이 버튼으로만
+      boxes.forEach((b) => { b._lv.show = () => {}; });
+    }
+    const onMotion = () => boxes.forEach((b) => b._lv.motion());
+    if (rm.addEventListener) rm.addEventListener('change', onMotion);
+    else if (rm.addListener) rm.addListener(onMotion);
+  })();
+
   // ───────────── 코드 리뷰 (Supabase code_review_posts) ─────────────
   const CR = $('#cr');
   if (!CR) return;

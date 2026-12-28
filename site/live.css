@@ -116,3 +116,24 @@
   .crf p{font-size:13.5px}
   .crf pre{font-size:11px;padding:10px 12px}
 }
+
+/* ───────────── 노트북 화면 데모 영상 (live.js 데모 영상 부분) ─────────────
+   틀은 기존 이미지와 같은 16:10. 영상 비율이 달라도 잘리지 않게 contain 으로 넣고
+   남는 자리는 흐린 포스터로 채운다. 영상은 실제로 재생될 때만 보이고, 그 전이나
+   불러오기에 실패하면 아래 포스터가 그대로 보인다. */
+.lv{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#0a0a0a}
+.lap-scr .lv img,.lv video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.lap-scr .lv .lv-bg{object-fit:cover;filter:blur(18px) brightness(.45);transform:scale(1.15)}
+.lap-scr .lv .lv-po,.lv video{object-fit:contain;object-position:center}
+.lv video{opacity:0;transition:opacity .35s}
+.lv.on video{opacity:1}
+.lid .lv img{animation:none!important}
+@supports (animation-timeline:view()){.lid .lv{animation:power linear both;animation-timeline:view();animation-range:cover 28% cover 52%}}
+.lv-btn{position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;opacity:.85;transition:opacity .2s}
+.lv-btn:hover,.lv-btn:focus-visible{opacity:1}
+.lv-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lv-i{display:block;width:0;height:0;margin-left:3px;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fff}
+.lv-btn[aria-pressed="true"] .lv-i{width:12px;height:14px;margin:0;border:0;border-left:4px solid #fff;border-right:4px solid #fff}
+.lv.err .lv-btn{display:none}
+@media (max-width:600px){.lv-btn{width:34px;height:34px;right:7px;bottom:7px}}
+@media (prefers-reduced-motion:reduce){.lv video{transition:none}}
